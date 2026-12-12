@@ -3,18 +3,23 @@
   "properties": {
     "data": {
       "additionalProperties": false,
+      "description": "Configuration for the Data driver",
       "minProperties": 2,
       "properties": {
         "files_to_copy": {
-          "$ref": "urn:uwtools:files-to-stage"
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to copy into the run directory"
         },
         "files_to_hardlink": {
-          "$ref": "urn:uwtools:files-to-stage"
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to hardlink into the run directory"
         },
         "files_to_link": {
-          "$ref": "urn:uwtools:files-to-stage"
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to symlink into the run directory"
         },
         "rundir": {
+          "description": "The run directory for the Data driver",
           "type": "string"
         }
       },

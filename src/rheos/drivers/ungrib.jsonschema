@@ -2,11 +2,14 @@
   "properties": {
     "ungrib": {
       "additionalProperties": false,
+      "description": "Configuration for the Ungrib driver",
       "properties": {
         "execution": {
-          "$ref": "urn:uwtools:execution-parallel"
+          "$ref": "urn:uwtools:execution-parallel",
+          "description": "See https://uwtools.readthedocs.io/en/stable/sections/user_guide/yaml/components/execution.html"
         },
         "gribfiles": {
+          "description": "Input GRIB files to process",
           "items": {
             "type": "string"
           },
@@ -14,12 +17,15 @@
           "type": "array"
         },
         "rundir": {
+          "description": "Run directory for the Ungrib driver",
           "type": "string"
         },
         "start": {
-          "$ref": "urn:uwtools:iso8601"
+          "$ref": "urn:uwtools:iso8601",
+          "description": "Timestamp for first GRIB file"
         },
         "step": {
+          "description": "Timedelta between GRIB files",
           "minimum": 1,
           "pattern": "^[0-9]+(:[0-9]+(:[0-9]+)?)?$",
           "type": [
@@ -29,9 +35,11 @@
           ]
         },
         "stop": {
-          "$ref": "urn:uwtools:iso8601"
+          "$ref": "urn:uwtools:iso8601",
+          "description": "Timestamp of final GRIB file"
         },
         "vtable": {
+          "description": "Name of rheos-provided, or path to external, Vtable file",
           "type": "string"
         }
       },
