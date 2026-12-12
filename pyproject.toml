@@ -37,21 +37,20 @@ line-length = 100
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-  "COM812",  # missing-trailing-comma
-  "CPY001",  # missing-copyright-notice
-  "D",       # documentation
-  "FBT",     # boolean arguments
-  "PLR09",   # complexity
-  "T201",    # print
-  "UP031",   # printf-string-formatting
+  "ANN401", # any-type
+  "COM812", # missing-trailing-comma
+  "CPY001", # missing-copyright-notice
+  "D",      # documentation
+  "E731",   # lambda-assignment
+  "FBT",    # boolean arguments
+  "LOG015", # root-logger-call
+  "PLR09",  # complexity
+  "T201",   # print
+  "TRY400", # error-instead-of-exception
+  "UP031",  # printf-string-formatting
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"docs/conf.py" = [
-  "ANN",    # annotations
-  "ARG001", # unused-function-argument
-  "INP001", # implicit-namespace-package
-]
 "tests/*" = [
   "ANN",    # annotations
   "PT013",  # pytest-incorrect-pytest-import

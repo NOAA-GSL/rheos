@@ -225,7 +225,7 @@ def test__show_tasks_without_docstring(capsys):
         def driver_name(cls):
             return "fake"
 
-        undocumented = lambda: None  # noqa: E731
+        undocumented = lambda: None
 
     parser = ArgumentParser()
     action = cli._ShowTasks(["--show"], "show", driver=cast("type[Assets]", FakeDriver))

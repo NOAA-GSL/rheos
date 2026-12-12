@@ -79,7 +79,7 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         lines = traceback.format_exc().splitlines() if args.debug else [str(e)]
         for line in lines:
-            logging.error(line)  # noqa: LOG015, TRY400
+            logging.error(line)
         sys.exit(1)
 
 
@@ -91,7 +91,7 @@ class _Parser(ArgumentParser):
     An ArgumentParser listing available choices (modes or actions) in its help and errors.
     """
 
-    def __init__(self, *args: Any, choices: list[str], label: str, **kwargs: Any) -> None:  # noqa: ANN401
+    def __init__(self, *args: Any, choices: list[str], label: str, **kwargs: Any) -> None:
         kwargs.setdefault("add_help", False)
         kwargs.setdefault("formatter_class", _formatter)
         super().__init__(*args, **kwargs)
@@ -112,7 +112,7 @@ class _ShowTasks(Action):
     An argparse action that shows a driver's tasks and exits, ignoring any other arguments.
     """
 
-    def __init__(self, *args: Any, driver: type[Assets], **kwargs: Any) -> None:  # noqa: ANN401
+    def __init__(self, *args: Any, driver: type[Assets], **kwargs: Any) -> None:
         kwargs["nargs"] = 0
         super().__init__(*args, **kwargs)
         self.driver = driver
@@ -236,7 +236,7 @@ def _driver_arguments(driver: type[Assets]) -> dict[str, dict[str, Any]]:
     return dict(sorted(arguments.items()))
 
 
-def _run(driver: type[Assets], task: str, *, partial: bool, **kwargs: Any) -> None:  # noqa: ANN401
+def _run(driver: type[Assets], task: str, *, partial: bool, **kwargs: Any) -> None:
     """
     Instantiate the given driver and execute the given task, exiting with error status if the task
     did not complete, unless partial execution is acceptable.
