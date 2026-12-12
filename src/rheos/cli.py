@@ -1,6 +1,5 @@
 import json
 import logging
-import re
 import sys
 import traceback
 from argparse import SUPPRESS, Action, ArgumentParser, HelpFormatter, Namespace, _ArgumentGroup
@@ -10,6 +9,7 @@ from inspect import Parameter, signature
 from pathlib import Path
 from typing import Any, NoReturn, get_type_hints
 
+from docstring_parser import parse
 from iotaa import ready, tasknames
 from uwtools.api.driver import Assets
 from uwtools.api.logging import use_uwtools_logger
@@ -153,7 +153,7 @@ def _driver_arguments(driver: type[Assets]) -> dict[str, dict[str, Any]]:
     Return CLI arguments derived from a driver's constructor signature and docstring.
     """
     init = driver.__init__  # type: ignore[misc]
-    docs = dict(re.findall(r":param (\w+): (.+)", init.__doc__ or ""))
+    docs = {param.arg_name: param.description for param in parse(init.__doc__).params}
     hints = get_type_hints(init)
     arguments: dict[str, dict[str, Any]] = {}
     for name, param in signature(init).parameters.items():

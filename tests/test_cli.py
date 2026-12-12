@@ -248,6 +248,22 @@ def test__driver_arguments_unsupported_type():
         cli._driver_arguments(cast("type[Assets]", UnsupportedDriver))
 
 
+def test__driver_arguments_multiline_docstring():
+    class DocumentedDriver:
+        def __init__(self, cycle: datetime) -> None:
+            """
+            A documented driver.
+
+            :param cycle: The cycle, in ISO8601 format.
+                It may span multiple lines.
+            """
+
+    arguments = cli._driver_arguments(cast("type[Assets]", DocumentedDriver))
+    assert arguments["--cycle"]["help"] == (
+        "The cycle, in ISO8601 format.\nIt may span multiple lines."
+    )
+
+
 @mark.parametrize(
     ("partial", "complete", "exit_code"),
     [(False, False, 1), (False, True, None), (True, False, None)],
