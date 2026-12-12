@@ -98,7 +98,7 @@ Run the following targets from an active conda development shell or pip virtual 
 | `make typecheck` | Typechecks Python with [mypy](https://mypy.readthedocs.io/). |
 | `make unittest` | Runs unit tests and reports coverage with [pytest](https://docs.pytest.org/) and [coverage](https://coverage.readthedocs.io/). |
 | `make cli` | Checks the installed `rheos` command-line interface. |
-| `make docs` | Builds HTML API documentation with [pdoc](https://pdoc.dev/) into `docs/api/`. |
+| `make docs` | Builds HTML API documentation with [Sphinx](https://www.sphinx-doc.org/) and [Sphinx AutoAPI](https://sphinx-autoapi.readthedocs.io/) into `docs/api/`. |
 | `make test` | Runs the CLI check, linting, type checking, and unit tests. |
 
 Configuration for these tools is in `pyproject.toml`, `.shellcheckrc`, and `.yamllint.yaml` at the repository root. `rheos` requires 100% branch coverage; `make unittest` enforces the configured coverage threshold.
@@ -115,7 +115,7 @@ Formatting runs first because it can identify syntax problems that prevent later
 
 `rheos` API reference material is generated from Python source docstrings. Public modules, classes, functions, and methods should therefore have accurate, useful docstrings that describe their purpose, parameters, return values, side effects, and exceptions where applicable. Keep docstrings and type annotations synchronized with implementation changes.
 
-API documentation for the `rheos` Python module is generated from source-code docstrings with [pdoc](https://pdoc.dev/). Build it locally from an active conda development shell or pip virtual environment:
+API documentation for the `rheos` Python module is generated from source-code docstrings with [Sphinx](https://www.sphinx-doc.org/) and [Sphinx AutoAPI](https://sphinx-autoapi.readthedocs.io/), and includes members that `rheos.api` classes inherit from `uwtools` base classes. Build it locally from an active conda development shell or pip virtual environment:
 
 ```text
 make docs
