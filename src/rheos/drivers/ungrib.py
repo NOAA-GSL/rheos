@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from shutil import copy2
@@ -36,7 +35,7 @@ class Ungrib(_Ungrib, DriverCycleBased):
         self._cycle = cycle
 
     @task
-    def vtable(self) -> Iterator:
+    def vtable(self):  # noqa: ANN201
         """
         The Vtable file.
         """

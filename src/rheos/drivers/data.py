@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from datetime import datetime
 from functools import reduce
 from pathlib import Path
@@ -29,7 +28,7 @@ class Data(AssetsCycleBased, FileStager):
         super().__init__(cycle=cycle, config=config, key_path=key_path)
 
     @collection
-    def run(self) -> Iterator:
+    def run(self):  # noqa: ANN201
         """
         Files staged via copying, hardlinking, symlinking.
         """
