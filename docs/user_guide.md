@@ -92,7 +92,7 @@ Compose and realize the application config:
 rheos config compose --cycle 2026-12-12T00 --realize base.yaml user.yaml >config.yaml
 ```
 
-Run the `Data` driver:
+Run the `Data` driver manually:
 
 ```text
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
@@ -107,7 +107,24 @@ ng
 [2026-12-12T21:24:18]     INFO 20261212 00Z data files staged: Ready
 ```
 
-Run the `Ungrib` driver:
+Inspect the `run/` directory:
+
+```text
+tree run/
+```
+
+```text
+run
+└── 20261209
+    └── 00
+        └── data
+            └── 20261209
+                └── gfs.t00z.pgrb2.0p25.f000
+
+5 directories, 1 file
+```
+
+Run the `Ungrib` driver manually:
 
 ```text
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
