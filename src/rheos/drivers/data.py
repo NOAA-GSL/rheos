@@ -10,6 +10,11 @@ from uwtools.api.driver import AssetsCycleBased, FileStager
 class Data(AssetsCycleBased, FileStager):
     """
     The data driver.
+
+    Supported configuration options:
+
+    .. jsonschema:: ../../../../../src/rheos/drivers/data.jsonschema#/properties/data
+       :lift_title: false
     """
 
     def __init__(

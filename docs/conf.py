@@ -13,7 +13,7 @@ autoapi_options = [
 ]
 autoapi_root = "reference"
 exclude_patterns = ["api", "reference/rheos/index.rst"]
-extensions = ["autoapi.extension"]
+extensions = ["autoapi.extension", "sphinx-jsonschema"]
 html_copy_source = False
 html_css_files = ["custom.css"]
 html_static_path = ["static"]

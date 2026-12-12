@@ -33,6 +33,7 @@ test:
     - python {{ pymin }}
     - ruff 0.17.*
     - shellcheck 0.11.*
+    - sphinx-jsonschema 1.20.*
     - sphinx-rtd-theme 3.1.*
     - sphinx-autoapi 3.9.*
     - types-setuptools

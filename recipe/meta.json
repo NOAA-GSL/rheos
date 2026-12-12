@@ -18,6 +18,7 @@
       "setuptools",
       "shellcheck ==0.11.*",
       "sphinx-autoapi ==3.9.*",
+      "sphinx-jsonschema ==1.20.*",
       "sphinx-rtd-theme ==3.1.*",
       "types-setuptools",
       "uwtools >=2.21.0",

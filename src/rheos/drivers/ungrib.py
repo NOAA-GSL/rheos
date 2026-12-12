@@ -14,6 +14,11 @@ from rheos.util import resource_path
 class Ungrib(_Ungrib, DriverCycleBased):
     """
     The ungrib driver.
+
+    Supported configuration options:
+
+    .. jsonschema:: ../../../../../src/rheos/drivers/ungrib.jsonschema#/properties/ungrib
+       :lift_title: false
     """
 
     def __init__(
