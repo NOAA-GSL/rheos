@@ -6,7 +6,7 @@
       "properties": {
         "execution": {
           "$ref": "urn:uwtools:execution-parallel",
-          "description": "See https://uwtools.readthedocs.io/en/stable/sections/user_guide/yaml/components/execution.html"
+          "description": "See the Unified Workflow Tools documentation"
         },
         "gribfiles": {
           "description": "Input GRIB files to process",
@@ -22,7 +22,7 @@
         },
         "start": {
           "$ref": "urn:uwtools:iso8601",
-          "description": "Timestamp for first GRIB file"
+          "description": "ISO9601 timestamp for first GRIB file"
         },
         "step": {
           "description": "Timedelta between GRIB files",
@@ -36,7 +36,7 @@
         },
         "stop": {
           "$ref": "urn:uwtools:iso8601",
-          "description": "Timestamp of final GRIB file"
+          "description": "ISO8601 timestamp of final GRIB file"
         },
         "vtable": {
           "description": "Name of rheos-provided, or path to external, Vtable file",
