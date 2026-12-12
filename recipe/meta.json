@@ -5,7 +5,6 @@
   "packages": {
     "dev": [
       "docformatter ==1.7.*",
-      "furo ==2025.*",
       "go-shfmt ==3.14.*",
       "mypy ==2.4.*",
       "pip",
@@ -17,6 +16,7 @@
       "ruff ==0.17.*",
       "setuptools",
       "shellcheck ==0.11.*",
+      "sphinx-rtd-theme ==3.1.*",
       "sphinx-autoapi ==3.9.*",
       "types-setuptools",
       "uwtools >=2.21.0",

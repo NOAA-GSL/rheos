@@ -23,7 +23,6 @@ requirements:
 test:
   requires:
     - docformatter 1.7.* # 1.7.8 is buggy
-    - furo 2025.*
     - go-shfmt 3.14.*
     - mypy 2.4.*
     - pydantic 2.14.*
@@ -33,6 +32,7 @@ test:
     - python {{ pymin }}
     - ruff 0.17.*
     - shellcheck 0.11.*
+    - sphinx-rtd-theme 3.1.*
     - sphinx-autoapi 3.9.*
     - types-setuptools
     - yamllint 1.38.*

@@ -12,7 +12,7 @@ autoapi_root = "reference"
 exclude_patterns = ["api", "reference/rheos/index.rst"]
 extensions = ["autoapi.extension"]
 html_copy_source = False
-html_theme = "furo"
+html_theme = "sphinx_rtd_theme"
 project = "rheos"
 
 
