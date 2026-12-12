@@ -18,57 +18,13 @@ from uwtools.cli import LEADTIME_DESC, _timedelta_from_str
 from rheos.api import config, drivers
 from rheos.util import pkgname, resource
 
-# Mapping of modes to actions, and of actions to functions plus their arguments (names mapped to
-# ArgumentParser.add_argument() keyword arguments, where names starting with "-" are optional and
-# others are required). The "run" mode is added at the end of this module, as its actions are
-# derived dynamically from the drivers using functions defined below.
-
-MODES: dict[str, dict[str, tuple[Callable[..., None], dict[str, dict[str, Any]]]]] = {
-    "config": {
-        "cat": (
-            lambda key_path: print(config.read(key_path.split("/")), end=""),
-            {
-                "key_path": {
-                    "help": "Slash-separated path to config resource",
-                    "metavar": "KEY_PATH",
-                }
-            },
-        ),
-        "compose": (
-            lambda configs, cycle, leadtime, realize: print(
-                config.compose(configs, cycle=cycle, leadtime=leadtime, realize=realize)
-            ),
-            {
-                "--cycle": {
-                    "help": "The cycle in ISO8601 format (e.g. yyyy-mm-ddThh)",
-                    "type": datetime.fromisoformat,
-                },
-                "--leadtime": {
-                    "help": f"The leadtime as {LEADTIME_DESC}",
-                    "type": _timedelta_from_str,
-                },
-                "--realize": {"action": "store_true", "help": "Realize the composed config"},
-                "configs": {
-                    "help": "Config files, or config resource key paths, to compose",
-                    "metavar": "CONFIG",
-                    "nargs": "+",
-                },
-            },
-        ),
-        "ls": (
-            lambda: print("".join(f"{x}\n" for x in config.catalog()), end=""),
-            {},
-        ),
-    },
-}
-
 # Public
 
 
 def main() -> None:
     args = _parse_args(sys.argv)
     use_uwtools_logger(verbose=args.debug)
-    function, arguments = MODES[args.mode][args.action]
+    function, arguments = _MODES[args.mode][args.action]
     dests = [
         kwargs.get("dest", name.lstrip("-"))
         for name, kwargs in arguments.items()
@@ -162,10 +118,10 @@ def _formatter(prog: str) -> HelpFormatter:
 
 
 def _parse_args(argv: list[str]) -> Namespace:
-    parser = _Parser(description=pkgname, choices=list(MODES), label="modes")
+    parser = _Parser(description=pkgname, choices=list(_MODES), label="modes")
     _add_common_args(parser, argv[0])
     modes = parser.add_subparsers(dest="mode", metavar="MODE", parser_class=_Parser, required=True)
-    for mode, actions in MODES.items():
+    for mode, actions in _MODES.items():
         mode_parser = modes.add_parser(mode, choices=list(actions), label="actions")
         _add_common_args(mode_parser, argv[0])
         actions_subparsers = mode_parser.add_subparsers(
@@ -187,7 +143,7 @@ def _parse_args(argv: list[str]) -> Namespace:
                 if name not in requireds:
                     optional.add_argument(name, **kwargs)
     args = argv[1:]
-    if not args or (len(args) == 1 and args[0] in MODES):
+    if not args or (len(args) == 1 and args[0] in _MODES):
         args.append("--help")
     return parser.parse_args(args)
 
@@ -264,4 +220,47 @@ def _version() -> str:
     return "version %s" % info["version"]
 
 
-MODES["run"] = _run_actions()
+# Mapping of modes to actions, and of actions to functions plus their arguments (names mapped to
+# ArgumentParser.add_argument() keyword arguments, where names starting with "-" are optional and
+# others are required). The "run" mode is added at the end of this module, as its actions are
+# derived dynamically from the drivers using functions defined below.
+
+_MODES: dict[str, dict[str, tuple[Callable[..., None], dict[str, dict[str, Any]]]]] = {
+    "config": {
+        "cat": (
+            lambda key_path: print(config.read(key_path.split("/")), end=""),
+            {
+                "key_path": {
+                    "help": "Slash-separated path to config resource",
+                    "metavar": "KEY_PATH",
+                }
+            },
+        ),
+        "compose": (
+            lambda configs, cycle, leadtime, realize: print(
+                config.compose(configs, cycle=cycle, leadtime=leadtime, realize=realize)
+            ),
+            {
+                "--cycle": {
+                    "help": "The cycle in ISO8601 format (e.g. yyyy-mm-ddThh)",
+                    "type": datetime.fromisoformat,
+                },
+                "--leadtime": {
+                    "help": f"The leadtime as {LEADTIME_DESC}",
+                    "type": _timedelta_from_str,
+                },
+                "--realize": {"action": "store_true", "help": "Realize the composed config"},
+                "configs": {
+                    "help": "Config files, or config resource key paths, to compose",
+                    "metavar": "CONFIG",
+                    "nargs": "+",
+                },
+            },
+        ),
+        "ls": (
+            lambda: print("".join(f"{x}\n" for x in config.catalog()), end=""),
+            {},
+        ),
+    },
+    "run": _run_actions(),
+}

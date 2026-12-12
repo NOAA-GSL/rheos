@@ -161,7 +161,7 @@ def test__parse_args_help(argv, capsys, code, expected):
     output = captured.out + captured.err
     assert expected in output
     assert output.index("usage:") < output.index(expected)
-    choices = cli.MODES["config"] if expected == "Available actions:" else list(cli.MODES)
+    choices = cli._MODES["config"] if expected == "Available actions:" else list(cli._MODES)
     for choice in choices:
         assert f"  {choice}\n" in output
 
