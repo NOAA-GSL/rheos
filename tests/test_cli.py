@@ -1,11 +1,15 @@
 import sys
-from argparse import Namespace
+from argparse import ArgumentParser, Namespace
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
 from pytest import fixture, mark, raises
 
 from rheos import cli
+
+if TYPE_CHECKING:
+    from uwtools.api.driver import Assets
 
 # Fixtures
 
@@ -182,3 +186,81 @@ def test__parse_args_exit(argv):
 def test__version():
     with patch.object(cli, "resource", return_value='{"version": "1.2.3", "buildnum": "4"}'):
         assert cli._version() == "version 1.2.3"
+
+
+@mark.parametrize("debug", [False, True])
+def test_main_error_logging(debug):
+    argv = ["rheos", "config", "ls"] + (["--debug"] if debug else [])
+    with (
+        patch.object(cli, "use_uwtools_logger"),
+        patch.object(cli.config, "catalog", side_effect=ValueError("config error")),
+        patch.object(cli.logging, "error") as log_error,
+        patch.object(sys, "argv", argv),
+        raises(SystemExit) as exc,
+    ):
+        cli.main()
+    assert exc.value.code == 1
+    messages = [call.args[0] for call in log_error.call_args_list]
+    if debug:
+        assert messages[0] == "Traceback (most recent call last):"
+        assert messages[-1] == "ValueError: config error"
+        assert len(messages) > 1
+    else:
+        assert messages == ["config error"]
+
+
+def test__parse_args_run_show(capsys):
+    with raises(SystemExit) as exc:
+        cli._parse_args(["rheos", "run", "ungrib", "--show", "--task", "run"])
+    assert exc.value.code == 0
+    output = capsys.readouterr().out
+    assert "Tasks in ungrib:\n" in output
+    assert "  vtable\n    The Vtable file\n" in output
+    assert "  run\n    A run\n" in output
+
+
+def test__show_tasks_without_docstring(capsys):
+    class FakeDriver:
+        @classmethod
+        def driver_name(cls):
+            return "fake"
+
+        undocumented = lambda: None  # noqa: E731
+
+    parser = ArgumentParser()
+    action = cli._ShowTasks(["--show"], "show", driver=cast("type[Assets]", FakeDriver))
+    with patch.object(cli, "tasknames", return_value=["undocumented"]), raises(SystemExit) as exc:
+        action(parser, Namespace(), None)
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == "Tasks in fake:\n  undocumented\n"
+
+
+def test__driver_arguments_unsupported_type():
+    class UnsupportedDriver:
+        def __init__(self, value: int) -> None:
+            """
+            An unsupported driver.
+
+            :param value: An unsupported value.
+            """
+
+    with raises(TypeError, match="Unsupported type <class 'int'>"):
+        cli._driver_arguments(cast("type[Assets]", UnsupportedDriver))
+
+
+@mark.parametrize(
+    ("partial", "complete", "exit_code"),
+    [(False, False, 1), (False, True, None), (True, False, None)],
+)
+def test__run_exit_status(complete, exit_code, partial):
+    class FakeDriver:
+        def run(self):
+            return object()
+
+    with patch.object(cli, "ready", return_value=complete):
+        if exit_code is None:
+            cli._run(cast("type[Assets]", FakeDriver), "run", partial=partial)
+        else:
+            with raises(SystemExit) as exc:
+                cli._run(cast("type[Assets]", FakeDriver), "run", partial=partial)
+            assert exc.value.code == exit_code
