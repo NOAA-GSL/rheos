@@ -1,0 +1,11 @@
+.rst-content dl.py > dd > dl.py {
+  clear: both;
+  display: flow-root;
+  width: 100%;
+}
+
+.rst-content dl.py > dd > dl.py > dt {
+  clear: both;
+  display: block !important;
+  width: 100%;
+}
