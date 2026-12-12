@@ -43,7 +43,9 @@ class Ungrib(_Ungrib, DriverCycleBased):
         dst = self.rundir / "Vtable"
         yield self.taskname(str(dst))
         yield Asset(dst, dst.is_file)
-        src = resource_path("vtable/%s" % self.config["vtable"])
+        src = Path(self.config["vtable"])
+        if not src.is_file():
+            src = resource_path("vtable/%s" % self.config["vtable"])
         yield file(path=src)
         dst.parent.mkdir(parents=True, exist_ok=True)
         copy2(src, dst)

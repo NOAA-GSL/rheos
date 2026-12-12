@@ -55,6 +55,16 @@ def test_ungrib_vtable(driverobj):
     assert dst.read_text() == resource_path("vtable/Vtable.GFS").read_text()
 
 
+def test_ungrib_vtable_filesystem_path(config, cycle, tmp_path):
+    src = tmp_path / "custom-vtable"
+    src.write_text("custom vtable\n")
+    config["ungrib"]["vtable"] = str(src)
+    driverobj = ungrib.Ungrib(cycle=cycle, config=config, batch=True)
+    dst = driverobj.rundir / "Vtable"
+    driverobj.vtable()
+    assert dst.read_text() == "custom vtable\n"
+
+
 # Schema tests
 
 
