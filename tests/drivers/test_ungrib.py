@@ -47,6 +47,26 @@ def test_ungrib___init__(batch, config, cycle, key_path):
     assert obj.config["vtable"] == "Vtable.GFS"
 
 
+def test_ungrib_provisioned_rundir(config, cycle, tmp_path):
+    gribfile = tmp_path / "gfs.f000"
+    gribfile.touch()
+    driverobj = ungrib.Ungrib(cycle=cycle, config=config)
+    driverobj.provisioned_rundir()
+    rundir = driverobj.rundir
+    assert (rundir / "GRIBFILE.AAA").is_symlink()
+    assert (rundir / "GRIBFILE.AAA").resolve() == gribfile
+    namelist = (rundir / "namelist.wps").read_text()
+    assert "start_date = '2026-12-10_06:00:00'" in namelist
+    assert "end_date = '2026-12-10_12:00:00'" in namelist
+    assert "interval_seconds = 21600" in namelist
+    assert (rundir / "runscript.ungrib").is_file()
+    assert "ungrib.exe" in (rundir / "runscript.ungrib").read_text()
+    vtable = rundir / "Vtable"
+    assert vtable.is_file()
+    assert not vtable.is_symlink()
+    assert vtable.read_text() == resource_path("vtable/Vtable.GFS").read_text()
+
+
 def test_ungrib_vtable(driverobj):
     dst = driverobj.rundir / "Vtable"
     assert not dst.exists()
