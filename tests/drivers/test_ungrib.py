@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 from pytest import fixture, mark
+from uwtools.api.config import NMLConfig
 
 from rheos.drivers import ungrib
 from rheos.util import resource_path
@@ -55,10 +56,11 @@ def test_ungrib_provisioned_rundir(config, cycle, tmp_path):
     rundir = driverobj.rundir
     assert (rundir / "GRIBFILE.AAA").is_symlink()
     assert (rundir / "GRIBFILE.AAA").resolve() == gribfile
-    namelist = (rundir / "namelist.wps").read_text()
-    assert "start_date = '2026-12-10_06:00:00'" in namelist
-    assert "end_date = '2026-12-10_12:00:00'" in namelist
-    assert "interval_seconds = 21600" in namelist
+    nml = NMLConfig(rundir / "namelist.wps")
+    assert nml["share"]["start_date"] == "2026-12-10_06:00:00"
+    assert nml["share"]["end_date"] == "2026-12-10_12:00:00"
+    assert nml["share"]["interval_seconds"] == 6 * 3600
+    assert nml["ungrib"]["prefix"] == "FILE"
     assert (rundir / "runscript.ungrib").is_file()
     assert "ungrib.exe" in (rundir / "runscript.ungrib").read_text()
     vtable = rundir / "Vtable"
