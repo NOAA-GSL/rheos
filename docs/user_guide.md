@@ -78,7 +78,9 @@ Given an `rrfs-workflow` build as described above under `/scratch4/BMC/gsd-hpcs/
 ```yaml
 app:
   bindir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rrfs-workflow/exec
-  rundir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/{{ time.yyyymmdd }}/{{ time.hh }}
+  rundir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run
+data:
+  rundir: '{{ app.rundir }}/{{ time.yyyymmdd }}/{{ time.hh }}/data'
 ungrib:
   execution:
     envcmds:

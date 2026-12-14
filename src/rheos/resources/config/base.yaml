@@ -21,7 +21,7 @@ ungrib:
       - module load ursa.intel
     executable: '{{ app.bindir }}/ungrib.x'
   gribfiles: !list '[{% for x in data.files_to_copy.keys() %}{{ data.rundir }}/{{ x }},{% endfor %}]'
-  rundir: '{{ app.rundir }}/ungrib'
+  rundir: '{{ app.rundir }}/{{ time.yyyymmdd }}/{{ time.hh }}/ungrib'
   start: !datetime '{{ cycle }}'
   step: 6
   stop: !datetime '{{ cycle }}'
