@@ -88,6 +88,12 @@ class _ShowTasks(Action):
         parser.exit()
 
 
+class _HelpFormatter(HelpFormatter):
+    def _get_help_string(self, action: Action) -> str | None:
+        help_string = super()._get_help_string(action)
+        return help_string.rstrip(".?!") if help_string else help_string
+
+
 def _add_common_args(parser: ArgumentParser, argv0: str, *, debug: bool = False) -> _ArgumentGroup:
     optional = parser.add_argument_group("Optional arguments")
     if debug:
@@ -114,7 +120,7 @@ def _add_common_args(parser: ArgumentParser, argv0: str, *, debug: bool = False)
 
 
 def _formatter(prog: str) -> HelpFormatter:
-    return HelpFormatter(prog, max_help_position=6)
+    return _HelpFormatter(prog, max_help_position=6)
 
 
 def _parse_args(argv: list[str]) -> Namespace:

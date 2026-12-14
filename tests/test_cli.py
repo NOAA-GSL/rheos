@@ -219,6 +219,19 @@ def test__parse_args_run_show(capsys):
     assert "  run\n    A run\n" in output
 
 
+def test__parse_args_help_strips_option_description_punctuation(capsys):
+    with raises(SystemExit) as exc:
+        cli._parse_args(["rheos", "run", "ungrib", "--help"])
+    assert exc.value.code == 0
+    output = capsys.readouterr().out
+    assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh)\n" in output
+    assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh).\n" not in output
+    assert "Run component via the batch system\n" in output
+    assert "Run component via the batch system?\n" not in output
+    assert cli._MODES["run"]["ungrib"][1]["--cycle"]["help"].endswith("hh).")
+    assert cli._MODES["run"]["ungrib"][1]["--batch"]["help"].endswith("?")
+
+
 def test__show_tasks_without_docstring(capsys):
     class FakeDriver:
         @classmethod
