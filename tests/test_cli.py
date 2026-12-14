@@ -105,6 +105,14 @@ def test_main_error_logging(debug):
         assert messages == ["config error"]
 
 
+def test__modes():
+    modes = cli._modes()
+    assert cli._modes() is modes
+    assert list(modes) == ["config", "run"]
+    assert list(modes["config"]) == ["cat", "compose", "ls"]
+    assert list(modes["run"]) == sorted(modes["run"])
+
+
 def test__parse_args_help_strips_option_description_punctuation(capsys):
     with raises(SystemExit) as exc:
         cli._parse_args(["rheos", "run", "ungrib", "--help"])
@@ -114,8 +122,8 @@ def test__parse_args_help_strips_option_description_punctuation(capsys):
     assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh).\n" not in output
     assert "Run component via the batch system\n" in output
     assert "Run component via the batch system?\n" not in output
-    assert cli._MODES["run"]["ungrib"][1]["--cycle"]["help"].endswith("hh).")
-    assert cli._MODES["run"]["ungrib"][1]["--batch"]["help"].endswith("?")
+    assert cli._modes()["run"]["ungrib"][1]["--cycle"]["help"].endswith("hh).")
+    assert cli._modes()["run"]["ungrib"][1]["--batch"]["help"].endswith("?")
 
 
 def test__show_tasks_without_docstring(capsys):
@@ -132,6 +140,44 @@ def test__show_tasks_without_docstring(capsys):
         action(parser, Namespace(), None)
     assert exc.value.code == 0
     assert capsys.readouterr().out == "Tasks in fake:\n  undocumented\n"
+
+
+@mark.parametrize(
+    ("hint", "expected"),
+    [
+        (bool, {"action": "store_true", "help": "h"}),
+        (datetime, {"help": "h", "type": datetime.fromisoformat}),
+        (timedelta, {"help": "h", "type": cli._timedelta_from_str}),
+    ],
+)
+def test__arg(expected, hint):
+    assert cli._arg(hint, help="h") == expected
+
+
+def test__arg_override():
+    assert cli._arg(bool, action="store_false") == {"action": "store_false"}
+
+
+@mark.parametrize(
+    ("hint", "value", "expected"),
+    [
+        (datetime, "2026-12-11T06", datetime(2026, 12, 11, 6)),  # noqa: DTZ001
+        (list | None, "a.b.c", ["a", "b", "c"]),
+        (timedelta, "3:15", timedelta(hours=3, minutes=15)),
+    ],
+)
+def test__driver_arguments_type(expected, hint, value):
+    class TypedDriver:
+        def __init__(self, x) -> None:
+            """
+            A typed driver.
+
+            :param x: A value.
+            """
+
+    TypedDriver.__init__.__annotations__ = {"return": None, "x": hint}
+    arguments = cli._driver_arguments(cast("type[Assets]", TypedDriver))
+    assert arguments["--x"]["type"](value) == expected
 
 
 def test__driver_arguments_multiline_docstring():
@@ -240,7 +286,8 @@ def test__parse_args_help(argv, capsys, code, expected):
     output = captured.out + captured.err
     assert expected in output
     assert output.index("usage:") < output.index(expected)
-    choices = cli._MODES["config"] if expected == "Available actions:" else list(cli._MODES)
+    modes = cli._modes()
+    choices = modes["config"] if expected == "Available actions:" else list(modes)
     for choice in choices:
         assert f"  {choice}\n" in output
 
