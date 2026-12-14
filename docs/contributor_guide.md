@@ -91,15 +91,15 @@ This will create a development environment called `feature-rheos`.
 
 Run the following targets from an active conda development shell or pip virtual environment:
 
-| Target | Description |
-| --- | --- |
-| `make format` | Formats Python with [ruff](https://docs.astral.sh/ruff/), JSON with Python, and Bash with [go-shfmt](https://github.com/mvdan/sh). |
-| `make lint` | Lints Python with [ruff](https://docs.astral.sh/ruff/), Bash with [shellcheck](https://www.shellcheck.net/), and YAML with [yamllint](https://yamllint.readthedocs.io/). |
-| `make typecheck` | Typechecks Python with [mypy](https://mypy.readthedocs.io/). |
-| `make unittest` | Runs unit tests and reports coverage with [pytest](https://docs.pytest.org/) and [coverage](https://coverage.readthedocs.io/). |
-| `make cli` | Checks the installed `rheos` command-line interface. |
-| `make docs` | Builds HTML API documentation with [Sphinx](https://www.sphinx-doc.org/) and [Sphinx AutoAPI](https://sphinx-autoapi.readthedocs.io/) into `docs/api/`. |
-| `make test` | Runs the CLI check, linting, type checking, and unit tests. |
+| Target           | Description                                                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `make format`    | Formats Python with [ruff](https://docs.astral.sh/ruff/), JSON with Python, and Bash with [go-shfmt](https://github.com/mvdan/sh).                                       |
+| `make lint`      | Lints Python with [ruff](https://docs.astral.sh/ruff/), Bash with [shellcheck](https://www.shellcheck.net/), and YAML with [yamllint](https://yamllint.readthedocs.io/). |
+| `make typecheck` | Typechecks Python with [mypy](https://mypy.readthedocs.io/).                                                                                                             |
+| `make unittest`  | Runs unit tests and reports coverage with [pytest](https://docs.pytest.org/) and [coverage](https://coverage.readthedocs.io/).                                           |
+| `make cli`       | Checks the installed `rheos` command-line interface.                                                                                                                     |
+| `make docs`      | Builds HTML API documentation with [Sphinx](https://www.sphinx-doc.org/) and [Sphinx AutoAPI](https://sphinx-autoapi.readthedocs.io/) into `docs/api/`.                  |
+| `make test`      | Runs the CLI check, linting, type checking, and unit tests.                                                                                                              |
 
 Configuration for these tools is in `pyproject.toml`, `.shellcheckrc`, and `.yamllint.yaml` at the repository root. `rheos` requires 100% branch coverage; `make unittest` enforces the configured coverage threshold.
 
