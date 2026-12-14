@@ -1,6 +1,8 @@
 app:
   bindir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rrfs-workflow/exec
   rundir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/{{ time.yyyymmdd }}/{{ time.hh }}
+platform:
+  account: gsd-hpcs
 ungrib:
   execution:
     envcmds:
