@@ -39,7 +39,13 @@ def main() -> None:
         sys.exit(1)
 
 
-# Private
+# Private classes
+
+
+class _HelpFormatter(HelpFormatter):
+    def _get_help_string(self, action: Action) -> str | None:
+        help_string = super()._get_help_string(action)
+        return help_string.rstrip(".?!") if help_string else help_string
 
 
 class _Parser(ArgumentParser):
@@ -88,10 +94,7 @@ class _ShowTasks(Action):
         parser.exit()
 
 
-class _HelpFormatter(HelpFormatter):
-    def _get_help_string(self, action: Action) -> str | None:
-        help_string = super()._get_help_string(action)
-        return help_string.rstrip(".?!") if help_string else help_string
+# Private functions
 
 
 def _add_common_args(parser: ArgumentParser, argv0: str, *, debug: bool = False) -> _ArgumentGroup:
@@ -117,41 +120,6 @@ def _add_common_args(parser: ArgumentParser, argv0: str, *, debug: bool = False)
         version=f"{Path(argv0).name} {_version()}",
     )
     return optional
-
-
-def _formatter(prog: str) -> HelpFormatter:
-    return _HelpFormatter(prog, max_help_position=6)
-
-
-def _parse_args(argv: list[str]) -> Namespace:
-    parser = _Parser(description=pkgname, choices=list(_MODES), label="modes")
-    _add_common_args(parser, argv[0])
-    modes = parser.add_subparsers(dest="mode", metavar="MODE", parser_class=_Parser, required=True)
-    for mode, actions in _MODES.items():
-        mode_parser = modes.add_parser(mode, choices=list(actions), label="actions")
-        _add_common_args(mode_parser, argv[0])
-        actions_subparsers = mode_parser.add_subparsers(
-            dest="action", metavar="ACTION", parser_class=ArgumentParser, required=True
-        )
-        for action, (_, arguments) in actions.items():
-            action_parser = actions_subparsers.add_parser(
-                action, add_help=False, formatter_class=_formatter
-            )
-            requireds = {
-                k: v for k, v in arguments.items() if not k.startswith("-") or v.get("required")
-            }
-            if requireds:
-                required = action_parser.add_argument_group("Required arguments")
-                for name, kwargs in requireds.items():
-                    required.add_argument(name, **kwargs)
-            optional = _add_common_args(action_parser, argv[0], debug=True)
-            for name, kwargs in arguments.items():
-                if name not in requireds:
-                    optional.add_argument(name, **kwargs)
-    args = argv[1:]
-    if not args or (len(args) == 1 and args[0] in _MODES):
-        args.append("--help")
-    return parser.parse_args(args)
 
 
 def _driver_arguments(driver: type[Assets]) -> dict[str, dict[str, Any]]:
@@ -196,6 +164,41 @@ def _driver_arguments(driver: type[Assets]) -> dict[str, dict[str, Any]]:
         "required": True,
     }
     return dict(sorted(arguments.items()))
+
+
+def _formatter(prog: str) -> HelpFormatter:
+    return _HelpFormatter(prog, max_help_position=6)
+
+
+def _parse_args(argv: list[str]) -> Namespace:
+    parser = _Parser(description=pkgname, choices=list(_MODES), label="modes")
+    _add_common_args(parser, argv[0])
+    modes = parser.add_subparsers(dest="mode", metavar="MODE", parser_class=_Parser, required=True)
+    for mode, actions in _MODES.items():
+        mode_parser = modes.add_parser(mode, choices=list(actions), label="actions")
+        _add_common_args(mode_parser, argv[0])
+        actions_subparsers = mode_parser.add_subparsers(
+            dest="action", metavar="ACTION", parser_class=ArgumentParser, required=True
+        )
+        for action, (_, arguments) in actions.items():
+            action_parser = actions_subparsers.add_parser(
+                action, add_help=False, formatter_class=_formatter
+            )
+            requireds = {
+                k: v for k, v in arguments.items() if not k.startswith("-") or v.get("required")
+            }
+            if requireds:
+                required = action_parser.add_argument_group("Required arguments")
+                for name, kwargs in requireds.items():
+                    required.add_argument(name, **kwargs)
+            optional = _add_common_args(action_parser, argv[0], debug=True)
+            for name, kwargs in arguments.items():
+                if name not in requireds:
+                    optional.add_argument(name, **kwargs)
+    args = argv[1:]
+    if not args or (len(args) == 1 and args[0] in _MODES):
+        args.append("--help")
+    return parser.parse_args(args)
 
 
 def _run(driver: type[Assets], task: str, *, partial: bool, **kwargs: Any) -> None:
