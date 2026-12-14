@@ -190,7 +190,7 @@ def _modes() -> dict[str, dict[str, tuple[Callable[..., None], dict[str, dict[st
 
     Arguments map names to ArgumentParser.add_argument() keyword arguments, where names starting
     with "-" are optional and others are required. The "run" mode's actions, one per driver, are
-    derived from the drivers.
+    derived from the drivers exposed via the API.
     """
     run = {
         driver.driver_name(): (
