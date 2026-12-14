@@ -41,7 +41,6 @@ ignore = [
   "COM812", # missing-trailing-comma
   "CPY001", # missing-copyright-notice
   "D",      # documentation
-  "E731",   # lambda-assignment
   "FBT",    # boolean arguments
   "LOG015", # root-logger-call
   "PLR09",  # complexity
