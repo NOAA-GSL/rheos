@@ -1,6 +1,6 @@
 import sys
 from argparse import ArgumentParser, Namespace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
@@ -162,7 +162,7 @@ def test__arg_override():
 @mark.parametrize(
     ("hint", "value", "expected"),
     [
-        (datetime, "2026-12-11T06", datetime(2026, 12, 11, 6)),  # noqa: DTZ001
+        (datetime, "2026-12-11T06", datetime(2026, 12, 11, 6, tzinfo=UTC).replace(tzinfo=None)),
         (list | None, "a.b.c", ["a", "b", "c"]),
         (timedelta, "3:15", timedelta(hours=3, minutes=15)),
     ],

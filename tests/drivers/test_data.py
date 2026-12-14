@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from pathlib import Path
 
 from pytest import fixture, mark
@@ -29,8 +28,8 @@ def config(tmp_path):
 
 
 @fixture
-def cycle():
-    return datetime(2026, 12, 10, 6, tzinfo=UTC)
+def cycle(utc):
+    return utc(2026, 12, 10, 6)
 
 
 @fixture

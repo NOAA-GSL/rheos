@@ -1,5 +1,3 @@
-from datetime import UTC, datetime
-
 from pytest import fixture, mark
 from uwtools.api.config import NMLConfig
 
@@ -25,8 +23,8 @@ def config(tmp_path):
 
 
 @fixture
-def cycle():
-    return datetime(2026, 12, 10, 6, tzinfo=UTC)
+def cycle(utc):
+    return utc(2026, 12, 10, 6)
 
 
 @fixture

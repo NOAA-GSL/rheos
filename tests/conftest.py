@@ -2,6 +2,7 @@ import json
 import logging
 from collections.abc import Callable
 from copy import deepcopy
+from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
@@ -42,6 +43,16 @@ def logcap(caplog):
     caplog.handler.setFormatter(logging.Formatter("%(message)s"))
     caplog.set_level(logging.DEBUG)
     return caplog
+
+
+@fixture
+def utc():
+    def utc(
+        year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0
+    ) -> datetime:
+        return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
+
+    return utc
 
 
 @fixture
