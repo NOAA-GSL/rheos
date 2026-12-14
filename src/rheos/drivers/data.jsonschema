@@ -6,6 +6,10 @@
       "description": "Configuration for the Data driver",
       "minProperties": 2,
       "properties": {
+        "execution": {
+          "$ref": "urn:uwtools:execution-parallel",
+          "description": "See the Unified Workflow Tools documentation"
+        },
         "files_to_copy": {
           "$ref": "urn:uwtools:files-to-stage",
           "description": "Files to copy into the run directory"
