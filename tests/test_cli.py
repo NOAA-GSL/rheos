@@ -73,6 +73,96 @@ def test_main_config(args, capsys, expected):
     assert capsys.readouterr().out == expected
 
 
+@mark.usefixtures("config_root")
+def test_main_config_compose_cycle_leadtime(capsys, tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text("c: '{{ cycle }}'\nl: '{{ leadtime }}'\n")
+    argv = ["rheos", "config", "compose", "--realize", "--cycle", "2026-12-11T06"]
+    argv.extend(["--leadtime", "3", str(path)])
+    with patch.object(cli, "use_uwtools_logger"), patch.object(sys, "argv", argv):
+        cli.main()
+    assert capsys.readouterr().out == "c: '2026-12-11 06:00:00'\nl: '3:00:00'\n"
+
+
+@mark.parametrize("debug", [False, True])
+def test_main_error_logging(debug):
+    argv = ["rheos", "config", "ls"] + (["--debug"] if debug else [])
+    with (
+        patch.object(cli, "use_uwtools_logger"),
+        patch.object(cli.config, "catalog", side_effect=ValueError("config error")),
+        patch.object(cli.logging, "error") as log_error,
+        patch.object(sys, "argv", argv),
+        raises(SystemExit) as exc,
+    ):
+        cli.main()
+    assert exc.value.code == 1
+    messages = [call.args[0] for call in log_error.call_args_list]
+    if debug:
+        assert messages[0] == "Traceback (most recent call last):"
+        assert messages[-1] == "ValueError: config error"
+        assert len(messages) > 1
+    else:
+        assert messages == ["config error"]
+
+
+def test__parse_args_help_strips_option_description_punctuation(capsys):
+    with raises(SystemExit) as exc:
+        cli._parse_args(["rheos", "run", "ungrib", "--help"])
+    assert exc.value.code == 0
+    output = capsys.readouterr().out
+    assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh)\n" in output
+    assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh).\n" not in output
+    assert "Run component via the batch system\n" in output
+    assert "Run component via the batch system?\n" not in output
+    assert cli._MODES["run"]["ungrib"][1]["--cycle"]["help"].endswith("hh).")
+    assert cli._MODES["run"]["ungrib"][1]["--batch"]["help"].endswith("?")
+
+
+def test__show_tasks_without_docstring(capsys):
+    class FakeDriver:
+        @classmethod
+        def driver_name(cls):
+            return "fake"
+
+        undocumented = lambda: None
+
+    parser = ArgumentParser()
+    action = cli._ShowTasks(["--show"], "show", driver=cast("type[Assets]", FakeDriver))
+    with patch.object(cli, "tasknames", return_value=["undocumented"]), raises(SystemExit) as exc:
+        action(parser, Namespace(), None)
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == "Tasks in fake:\n  undocumented\n"
+
+
+def test__driver_arguments_multiline_docstring():
+    class DocumentedDriver:
+        def __init__(self, cycle: datetime) -> None:
+            """
+            A documented driver.
+
+            :param cycle: The cycle, in ISO8601 format.
+                It may span multiple lines.
+            """
+
+    arguments = cli._driver_arguments(cast("type[Assets]", DocumentedDriver))
+    assert arguments["--cycle"]["help"] == (
+        "The cycle, in ISO8601 format.\nIt may span multiple lines."
+    )
+
+
+def test__driver_arguments_unsupported_type():
+    class UnsupportedDriver:
+        def __init__(self, value: int) -> None:
+            """
+            An unsupported driver.
+
+            :param value: An unsupported value.
+            """
+
+    with raises(TypeError, match="Unsupported type <class 'int'>"):
+        cli._driver_arguments(cast("type[Assets]", UnsupportedDriver))
+
+
 @mark.parametrize(
     ("action", "argv", "expected"),
     [
@@ -116,17 +206,6 @@ def test__parse_args_compose_bad_value(argv):
     with raises(SystemExit) as e:
         cli._parse_args(["rheos", "config", "compose", *argv, "a.yaml"])
     assert e.value.code
-
-
-@mark.usefixtures("config_root")
-def test_main_config_compose_cycle_leadtime(capsys, tmp_path):
-    path = tmp_path / "config.yaml"
-    path.write_text("c: '{{ cycle }}'\nl: '{{ leadtime }}'\n")
-    argv = ["rheos", "config", "compose", "--realize", "--cycle", "2026-12-11T06"]
-    argv.extend(["--leadtime", "3", str(path)])
-    with patch.object(cli, "use_uwtools_logger"), patch.object(sys, "argv", argv):
-        cli.main()
-    assert capsys.readouterr().out == "c: '2026-12-11 06:00:00'\nl: '3:00:00'\n"
 
 
 @mark.parametrize(("action", "metavar"), [("cat", "KEY_PATH"), ("compose", "CONFIG")])
@@ -183,32 +262,6 @@ def test__parse_args_exit(argv):
     assert e.value.code == 0
 
 
-def test__version():
-    with patch.object(cli, "resource", return_value='{"version": "1.2.3", "buildnum": "4"}'):
-        assert cli._version() == "version 1.2.3"
-
-
-@mark.parametrize("debug", [False, True])
-def test_main_error_logging(debug):
-    argv = ["rheos", "config", "ls"] + (["--debug"] if debug else [])
-    with (
-        patch.object(cli, "use_uwtools_logger"),
-        patch.object(cli.config, "catalog", side_effect=ValueError("config error")),
-        patch.object(cli.logging, "error") as log_error,
-        patch.object(sys, "argv", argv),
-        raises(SystemExit) as exc,
-    ):
-        cli.main()
-    assert exc.value.code == 1
-    messages = [call.args[0] for call in log_error.call_args_list]
-    if debug:
-        assert messages[0] == "Traceback (most recent call last):"
-        assert messages[-1] == "ValueError: config error"
-        assert len(messages) > 1
-    else:
-        assert messages == ["config error"]
-
-
 def test__parse_args_run_show(capsys):
     with raises(SystemExit) as exc:
         cli._parse_args(["rheos", "run", "ungrib", "--show", "--task", "run"])
@@ -217,64 +270,6 @@ def test__parse_args_run_show(capsys):
     assert "Tasks in ungrib:\n" in output
     assert "  vtable\n    The Vtable file\n" in output
     assert "  run\n    A run\n" in output
-
-
-def test__parse_args_help_strips_option_description_punctuation(capsys):
-    with raises(SystemExit) as exc:
-        cli._parse_args(["rheos", "run", "ungrib", "--help"])
-    assert exc.value.code == 0
-    output = capsys.readouterr().out
-    assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh)\n" in output
-    assert "The cycle, in ISO8601 format (e.g. yyyy-mm-ddThh).\n" not in output
-    assert "Run component via the batch system\n" in output
-    assert "Run component via the batch system?\n" not in output
-    assert cli._MODES["run"]["ungrib"][1]["--cycle"]["help"].endswith("hh).")
-    assert cli._MODES["run"]["ungrib"][1]["--batch"]["help"].endswith("?")
-
-
-def test__show_tasks_without_docstring(capsys):
-    class FakeDriver:
-        @classmethod
-        def driver_name(cls):
-            return "fake"
-
-        undocumented = lambda: None
-
-    parser = ArgumentParser()
-    action = cli._ShowTasks(["--show"], "show", driver=cast("type[Assets]", FakeDriver))
-    with patch.object(cli, "tasknames", return_value=["undocumented"]), raises(SystemExit) as exc:
-        action(parser, Namespace(), None)
-    assert exc.value.code == 0
-    assert capsys.readouterr().out == "Tasks in fake:\n  undocumented\n"
-
-
-def test__driver_arguments_unsupported_type():
-    class UnsupportedDriver:
-        def __init__(self, value: int) -> None:
-            """
-            An unsupported driver.
-
-            :param value: An unsupported value.
-            """
-
-    with raises(TypeError, match="Unsupported type <class 'int'>"):
-        cli._driver_arguments(cast("type[Assets]", UnsupportedDriver))
-
-
-def test__driver_arguments_multiline_docstring():
-    class DocumentedDriver:
-        def __init__(self, cycle: datetime) -> None:
-            """
-            A documented driver.
-
-            :param cycle: The cycle, in ISO8601 format.
-                It may span multiple lines.
-            """
-
-    arguments = cli._driver_arguments(cast("type[Assets]", DocumentedDriver))
-    assert arguments["--cycle"]["help"] == (
-        "The cycle, in ISO8601 format.\nIt may span multiple lines."
-    )
 
 
 @mark.parametrize(
@@ -293,3 +288,8 @@ def test__run_exit_status(complete, exit_code, partial):
             with raises(SystemExit) as exc:
                 cli._run(cast("type[Assets]", FakeDriver), "run", partial=partial)
             assert exc.value.code == exit_code
+
+
+def test__version():
+    with patch.object(cli, "resource", return_value='{"version": "1.2.3", "buildnum": "4"}'):
+        assert cli._version() == "version 1.2.3"
