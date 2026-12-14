@@ -53,12 +53,12 @@ def test_data_driver_name():
 
 
 def test_data_output(driverobj):
-    assert driverobj.output == {"files": [Path(x) for x in ("06/c2", "c1", "h", "l")]}
+    assert driverobj.output == [Path(x) for x in ("06/c2", "c1", "h", "l")]
 
 
-def test_data_provisioned_rundir(driverobj):
+def test_data_run(driverobj):
     rundir = Path(driverobj.config["rundir"])
-    assert driverobj.provisioned_rundir().ready
+    driverobj.run()
     assert (rundir / "c1").read_text() == "a"
     assert (rundir / "06" / "c2").read_text() == "b"
     assert (rundir / "h").read_text() == "b"

@@ -4,10 +4,10 @@ from pathlib import Path
 
 from iotaa import collection
 from uwtools.api.config import YAMLConfig
-from uwtools.api.driver import DriverCycleBased, FileStager
+from uwtools.api.driver import AssetsCycleBased, FileStager
 
 
-class Data(DriverCycleBased, FileStager):
+class Data(AssetsCycleBased, FileStager):
     """
     The data driver.
 
@@ -30,7 +30,7 @@ class Data(DriverCycleBased, FileStager):
         super().__init__(cycle=cycle, config=config, key_path=key_path)
 
     @collection
-    def provisioned_rundir(self):  # noqa: ANN201
+    def run(self):  # noqa: ANN201
         """
         Files staged via copying, hardlinking, symlinking.
         """
@@ -45,10 +45,10 @@ class Data(DriverCycleBased, FileStager):
         return "data"
 
     @property
-    def output(self) -> dict[str, list[Path]]:
+    def output(self) -> list[Path]:
         """
         Expected output created by this driver.
         """
         sections = [self.config.get(f"files_to_{x}", {}) for x in ("copy", "hardlink", "link")]
         files: set[Path] = reduce(lambda m, e: m | set(map(Path, e.keys())), sections, set())
-        return {"files": sorted(files)}
+        return sorted(files)
