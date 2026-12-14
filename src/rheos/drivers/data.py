@@ -11,10 +11,7 @@ class Data(AssetsCycleBased, FileStager):
     """
     The data driver.
 
-    Supported configuration options:
-
-    .. jsonschema:: ../../../../../src/rheos/drivers/data.jsonschema#/properties/data
-       :lift_title: false
+    See :ref:`data-driver-configuration` for supported configuration options.
     """
 
     def __init__(

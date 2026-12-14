@@ -15,10 +15,7 @@ class Ungrib(_Ungrib, DriverCycleBased):
     """
     The ungrib driver.
 
-    Supported configuration options:
-
-    .. jsonschema:: ../../../../../src/rheos/drivers/ungrib.jsonschema#/properties/ungrib
-       :lift_title: false
+    See :ref:`ungrib-driver-configuration` for supported configuration options.
     """
 
     def __init__(

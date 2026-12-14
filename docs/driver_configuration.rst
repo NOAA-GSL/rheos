@@ -1,0 +1,25 @@
+Driver configuration
+====================
+
+This page describes the configuration options supported by the public driver
+classes :class:`rheos.api.drivers.Data` and :class:`rheos.api.drivers.Ungrib`.
+The tables are rendered from the JSON Schema files used to define those
+options.
+
+.. _data-driver-configuration:
+
+Data driver
+-----------
+
+The ``data`` configuration block supports the following options:
+
+.. jsonschema:: ../src/rheos/drivers/data.jsonschema#/properties/data
+
+.. _ungrib-driver-configuration:
+
+Ungrib driver
+-------------
+
+The ``ungrib`` configuration block supports the following options:
+
+.. jsonschema:: ../src/rheos/drivers/ungrib.jsonschema#/properties/ungrib
