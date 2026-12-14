@@ -35,12 +35,12 @@ def test_compose(b, capsys, configs, realize, wrap):
 
 
 @mark.parametrize(("day", "hour"), [(11, 0), (11, 6), (12, 0)])
-def test_compose_base_ungrib_rundir(day, hour, tmp_path, utc):
-    user = tmp_path / "user.yaml"
-    user.write_text(f"app:\n  rundir: {tmp_path}\n")
+def test_compose_base_ungrib_rundir(day, hour, utc):
     cycle = utc(2026, 12, day, hour)
-    result = config.compose(["base.yaml", user], cycle=cycle, realize=True)
-    assert Path(result["ungrib"]["rundir"]) == tmp_path / f"202612{day}" / f"{hour:02}" / "ungrib"
+    result = config.compose(["base.yaml"], cycle=cycle, realize=True)
+    assert Path(result["ungrib"]["rundir"]) == (
+        Path("/path/to/run") / f"202612{day}" / f"{hour:02}" / "ungrib"
+    )
 
 
 @mark.parametrize(
