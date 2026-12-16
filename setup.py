@@ -41,7 +41,10 @@ kwargs = {
     "entry_points": {"console_scripts": ["rheos = %s.cli:main" % name_py]},
     "include_package_data": True,
     "name": name_conda,
-    "package_data": {"%s.resources" % name_py: resource_files},
+    "package_data": {
+        "%s.drivers" % name_py: ["*.jsonschema"],
+        "%s.resources" % name_py: resource_files,
+    },
     "package_dir": {"": src},
     "packages": find_packages(where=src),
     "version": meta["version"],

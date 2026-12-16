@@ -18,14 +18,14 @@ requirements:
     - python {{ pymin }}
     - setuptools
   run:
+    - docstring_parser >=0.18.0
     - python >={{ pymin }},<3.16
-    - uwtools >=2.21.0 # provides iotaa
+    - uwtools >=2.22.0 # provides iotaa
 test:
   requires:
     - docformatter 1.7.* # 1.7.8 is buggy
     - go-shfmt 3.14.*
     - mypy 2.4.*
-    - pdoc 16.0.*
     - pydantic 2.14.*
     - pytest 9.1.*
     - pytest-cov 7.1.*
@@ -33,6 +33,9 @@ test:
     - python {{ pymin }}
     - ruff 0.17.*
     - shellcheck 0.11.*
+    - sphinx-jsonschema 1.20.*
+    - sphinx-rtd-theme 3.1.*
+    - sphinx-autoapi 3.9.*
     - types-setuptools
     - yamllint 1.38.*
 about:

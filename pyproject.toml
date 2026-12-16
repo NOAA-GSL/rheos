@@ -37,10 +37,15 @@ line-length = 100
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+  "ANN401", # any-type
   "COM812", # missing-trailing-comma
   "CPY001", # missing-copyright-notice
   "D",      # documentation
+  "FBT",    # boolean arguments
+  "LOG015", # root-logger-call
+  "PLR09",  # complexity
   "T201",   # print
+  "TRY400", # error-instead-of-exception
   "UP031",  # printf-string-formatting
 ]
 

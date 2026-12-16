@@ -12,10 +12,13 @@ cli() {
 }
 
 docs() {
-  local outdir
+  local doctrees outdir
   outdir=$PWD/docs/api
   msg Building documentation in $outdir
-  PYTHONWARNINGS="ignore:Error parsing type annotation" pdoc --output-directory $outdir rheos.api
+  doctrees=$(mktemp -d)
+  rm -rf $outdir
+  sphinx-build --doctree-dir $doctrees --fail-on-warning --quiet --builder html docs $outdir
+  rm -rf $doctrees
   msg Built documentation in $outdir
 }
 
