@@ -3,6 +3,8 @@ Driver configuration
 
 This page describes the configuration options supported by the public driver classes :class:`rheos.api.drivers.Data` and :class:`rheos.api.drivers.Ungrib`. The tables are rendered from the JSON Schema files used to define those options.
 
+An *object* value matching ``urn:uwtools:<name>`` refers to ``<name>.jsonschema`` `here <https://github.com/ufs-community/uwtools/tree/main/src/uwtools/resources/jsonschema>`_.
+
 .. _data-driver-configuration:
 
 Data driver
