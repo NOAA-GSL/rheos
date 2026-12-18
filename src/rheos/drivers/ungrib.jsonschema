@@ -3,7 +3,49 @@
     "ungrib": {
       "additionalProperties": false,
       "description": "Configuration for the Ungrib driver",
+      "oneOf": [
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "start"
+                ]
+              },
+              {
+                "required": [
+                  "step"
+                ]
+              },
+              {
+                "required": [
+                  "stop"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "cycle"
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "cycle"
+            ]
+          },
+          "required": [
+            "start",
+            "step",
+            "stop"
+          ]
+        }
+      ],
       "properties": {
+        "cycle": {
+          "$ref": "urn:uwtools:iso8601",
+          "description": "See the Unified Workflow Tools documentation"
+        },
         "execution": {
           "$ref": "urn:uwtools:execution-parallel",
           "description": "See the Unified Workflow Tools documentation"
@@ -47,9 +89,6 @@
         "execution",
         "gribfiles",
         "rundir",
-        "start",
-        "step",
-        "stop",
         "vtable"
       ],
       "type": "object"
