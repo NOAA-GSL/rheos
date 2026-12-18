@@ -1,0 +1,106 @@
+{
+  "properties": {
+    "mpas_init": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary_conditions": {
+          "additionalProperties": false,
+          "description": "Boundary conditions",
+          "properties": {
+            "interval_hours": {
+              "description": "Hours between boundary-condition files",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "length": {
+              "description": "Forecast length",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "offset": {
+              "description": "Hours between boundary-conditions model start time and current cycle",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "description": "Path to ungrib output files",
+              "type": "string"
+            }
+          },
+          "required": [
+            "length",
+            "interval_hours",
+            "offset",
+            "path"
+          ],
+          "type": "object"
+        },
+        "execution": {
+          "description": "Execution parameters",
+          "$ref": "urn:uwtools:execution-parallel"
+        },
+        "files_to_copy": {
+          "description": "Files to copy into the run directory",
+          "$ref": "urn:uwtools:files-to-stage"
+        },
+        "files_to_hardlink": {
+          "description": "Files to hardlink into the run directory",
+          "$ref": "urn:uwtools:files-to-stage"
+        },
+        "files_to_link": {
+          "description": "Files to symlink into the run directory",
+          "$ref": "urn:uwtools:files-to-stage"
+        },
+        "namelist": {
+          "additionalProperties": false,
+          "description": "Namelist file content",
+          "anyOf": [
+            {
+              "required": [
+                "base_file"
+              ]
+            },
+            {
+              "required": [
+                "update_values"
+              ]
+            }
+          ],
+          "properties": {
+            "base_file": {
+              "description": "Base namelist file to update",
+              "type": "string"
+            },
+            "update_values": {
+              "$ref": "urn:uwtools:namelist"
+            },
+            "validate": {
+              "description": "Validate namelist against internal schema"
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "rundir": {
+          "description": "Run directory for the MPAS Init driver",
+          "type": "string"
+        },
+        "streams": {
+          "description": "MPAS stream parameters",
+          "$ref": "urn:uwtools:mpas-streams"
+        }
+      },
+      "required": [
+        "execution",
+        "namelist",
+        "rundir",
+        "streams"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "mpas_init"
+  ],
+  "type": "object"
+}
