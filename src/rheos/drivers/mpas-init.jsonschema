@@ -36,24 +36,23 @@
           "type": "object"
         },
         "execution": {
-          "description": "Execution parameters",
-          "$ref": "urn:uwtools:execution-parallel"
+          "$ref": "urn:uwtools:execution-parallel",
+          "description": "Execution parameters"
         },
         "files_to_copy": {
-          "description": "Files to copy into the run directory",
-          "$ref": "urn:uwtools:files-to-stage"
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to copy into the run directory"
         },
         "files_to_hardlink": {
-          "description": "Files to hardlink into the run directory",
-          "$ref": "urn:uwtools:files-to-stage"
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to hardlink into the run directory"
         },
         "files_to_link": {
-          "description": "Files to symlink into the run directory",
-          "$ref": "urn:uwtools:files-to-stage"
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to symlink into the run directory"
         },
         "namelist": {
           "additionalProperties": false,
-          "description": "Namelist file content",
           "anyOf": [
             {
               "required": [
@@ -66,6 +65,7 @@
               ]
             }
           ],
+          "description": "Namelist file content",
           "properties": {
             "base_file": {
               "description": "Base namelist file to update",
@@ -75,7 +75,7 @@
               "$ref": "urn:uwtools:namelist"
             },
             "validate": {
-              "description": "Validate namelist against internal schema"
+              "description": "Validate namelist against internal schema",
               "type": "boolean"
             }
           },
@@ -86,8 +86,8 @@
           "type": "string"
         },
         "streams": {
-          "description": "MPAS stream parameters",
-          "$ref": "urn:uwtools:mpas-streams"
+          "$ref": "urn:uwtools:mpas-streams",
+          "description": "MPAS stream parameters"
         }
       },
       "required": [
