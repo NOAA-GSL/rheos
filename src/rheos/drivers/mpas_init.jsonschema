@@ -72,7 +72,8 @@
               "type": "string"
             },
             "update_values": {
-              "$ref": "urn:uwtools:namelist"
+              "$ref": "urn:uwtools:namelist",
+              "description": "Values to add to or update in the namelist"
             },
             "validate": {
               "description": "Validate namelist against internal schema",
