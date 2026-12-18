@@ -2,6 +2,7 @@
   "properties": {
     "mpas_init": {
       "additionalProperties": false,
+      "description": "Configuration for the MPASInit driver",
       "properties": {
         "boundary_conditions": {
           "additionalProperties": false,

@@ -8,7 +8,7 @@ from uwtools.api.driver import Driver, DriverCycleBased
 from uwtools.api.ungrib import Ungrib as _Ungrib
 from uwtools.utils.tasks import file
 
-from rheos.util import resource_path
+from rheos.util import driver_schema, resource_path
 
 
 class Ungrib(_Ungrib, DriverCycleBased):
@@ -35,6 +35,13 @@ class Ungrib(_Ungrib, DriverCycleBased):
         """
         Driver.__init__(self, cycle=cycle, config=config, key_path=key_path, batch=batch)
         self._cycle = cycle
+
+    @classmethod
+    def schema(cls) -> str:  # type: ignore[override]
+        """
+        Return the driver's schema.
+        """
+        return driver_schema(__file__)
 
     @task
     def vtable(self):  # noqa: ANN201

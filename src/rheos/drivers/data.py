@@ -6,6 +6,8 @@ from iotaa import collection
 from uwtools.api.config import YAMLConfig
 from uwtools.api.driver import AssetsCycleBased, FileStager
 
+from rheos.util import driver_schema
+
 
 class Data(AssetsCycleBased, FileStager):
     """
@@ -52,3 +54,10 @@ class Data(AssetsCycleBased, FileStager):
         sections = [self.config.get(f"files_to_{x}", {}) for x in ("copy", "hardlink", "link")]
         files: set[Path] = reduce(lambda m, e: m | set(map(Path, e.keys())), sections, set())
         return sorted(files)
+
+    @classmethod
+    def schema(cls) -> str:  # type: ignore[override]
+        """
+        Return the driver's schema.
+        """
+        return driver_schema(__file__)
