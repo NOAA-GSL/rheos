@@ -44,11 +44,11 @@
       "properties": {
         "cycle": {
           "$ref": "urn:uwtools:iso8601",
-          "description": "See the Unified Workflow Tools documentation"
+          "description": "The forecast cycle"
         },
         "execution": {
           "$ref": "urn:uwtools:execution-parallel",
-          "description": "See the Unified Workflow Tools documentation"
+          "description": "Execution parameters"
         },
         "gribfiles": {
           "description": "Input GRIB files to process",
