@@ -5,10 +5,10 @@ from uwtools.api.config import YAMLConfig
 from uwtools.api.driver import Driver
 from uwtools.api.mpas_init import MPASInit as _MPASInit
 
-from rheos.util import driver_schema
+from rheos.drivers.rheos import RheosDriver
 
 
-class MPASInit(_MPASInit):
+class MPASInit(RheosDriver, _MPASInit):
     """
     The mpas-init driver.
 
@@ -32,10 +32,3 @@ class MPASInit(_MPASInit):
         """
         Driver.__init__(self, cycle=cycle, config=config, key_path=key_path, batch=batch)
         self._cycle = cycle
-
-    @classmethod
-    def schema(cls) -> str:  # type: ignore[override]
-        """
-        Return the driver's schema.
-        """
-        return driver_schema(__file__)
