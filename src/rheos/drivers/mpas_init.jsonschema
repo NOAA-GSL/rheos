@@ -29,8 +29,8 @@
             }
           },
           "required": [
-            "length",
             "interval_hours",
+            "length",
             "offset",
             "path"
           ],

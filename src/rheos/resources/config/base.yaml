@@ -11,6 +11,38 @@ platform:
 time:
   hh: '{{ cycle.strftime("%H") }}'
   yyyymmdd: '{{ cycle.strftime("%Y%m%d") }}'
+mpas_init:
+  boundary_conditions:
+    interval_hours: 1
+    length: 0
+    offset: 0
+    path: '{{ ungrib.rundir }}'
+  execution:
+    batchargs:
+      cores: 16
+      walltime: '00:10:00'
+    envcmds:
+      - module use /path/to/modulefiles
+      - module load your-module
+    executable: '{{ app.bindir }}/init_atmosphere_model.x'
+    mpicmd: srun
+  files_to_copy:
+    x1.2562.graph.info.part.16: /path/to/x1.2562.graph.info.part.16
+    x1.2562.static.nc: /path/to/x1.2562.static.nc
+  namelist:
+    base_file: /path/to/namelist.init_atmosphere
+  rundir: '{{ app.rundir }}/mpas_init'
+  streams:
+    input:
+      filename_template: static.nc
+      input_interval: initial_only
+      mutable: false
+      type: input
+    output:
+      filename_template: init.nc
+      mutable: false
+      output_interval: initial_only
+      type: output
 ungrib:
   cycle: !datetime '{{ cycle }}'
   execution:
@@ -19,7 +51,7 @@ ungrib:
       walltime: 00:01:00
     envcmds:
       - module use /path/to/modulefiles
-      - module load ursa.intel
+      - module load your-module
     executable: '{{ app.bindir }}/ungrib.x'
   gribfiles: !list '[{% for x in data.files_to_copy.keys() %}{{ data.rundir }}/{{ x }},{% endfor %}]'
   rundir: '{{ app.rundir }}/ungrib'
