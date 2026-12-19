@@ -24,10 +24,10 @@ The following components have been successfully built on Ursa:
 
 | Component    | Build command     | Executable(s)                                   |
 |--------------|-------------------|-------------------------------------------------|
+| WPS (ungrib) | `./build.wps`     | `ungrib.x`                                      |
 | MPAS         | `./build.mpas`    | `init_atmosphere_model.x`, `atmosphere_model.x` |
 | MPASSIT      | `./build.mpassit` | `mpassit.x`                                     |
 | UPP          | `./build.upp`     | `upp.x`                                         |
-| WPS (ungrib) | `./build.wps`     | `ungrib.x`                                      |
 
 All build commands should be executed from the `rrfs-workflow/sorc` directory:
 
@@ -47,19 +47,19 @@ The resulting executables are placed in `rrfs-workflow/exec`.
 
 The following commands load the module environments for running the executables on Ursa. Execute them from the repository root.
 
-MPAS and WPS:
+WPS and MPAS:
 
 ```text
 module purge
-module use "$PWD/modulefiles"
-module load rrfs/ursa.intel
+module use $PWD/modulefiles
+module load ursa.intel
 ```
 
 MPASSIT:
 
 ```text
 module purge
-module use "$PWD/sorc/MPASSIT/modulefiles"
+module use $PWD/sorc/MPASSIT/modulefiles
 module load build.ursa.intel
 ```
 
@@ -67,7 +67,7 @@ UPP:
 
 ```text
 module purge
-module use "$PWD/sorc/UPP/modulefiles"
+module use $PWD/sorc/UPP/modulefiles
 module load ursa_intel
 ```
 
