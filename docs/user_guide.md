@@ -14,7 +14,7 @@ Please the script in an empty directory, make it executable, and run it. It will
 
 When the build completes successfully, the resulting `mpas` directory can be used as-is, or moved elsewhere on the system. Everything else can be deleted if desired. `mpas/etc/modules` lists the modules used during the build, to be used at run time, too.
 
-[Build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9.js")
+[Build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9.js)
 
 <!--
 
