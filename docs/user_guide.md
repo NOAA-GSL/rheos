@@ -79,19 +79,21 @@ module load ursa_intel
 
 ### Build
 
-[This build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9) can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It has been tested on the Ursa NOAA RDHPCS, but can likely be easily modified to work on other systems.
+[This build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9) can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It works on NOAA's RDHPCS system Ursa, but can likely be easily modified to work on other systems. Note the required settings and caveats near the top of the script.
 
-Place the script in an empty directory, make it executable, and run it. It will create three directories:
+Place the script in an empty directory, make it executable, and run it. It will create three subdirectories:
 
 - `work`, containing source files, `out.*` log files from various build steps, and build output.
 - `inst`, containing all installation files from the build.
 - `mpas`, containing a minimal set of executables and libraries.
 
-When the build completes successfully, the resulting `mpas` directory can be used as-is, or copied/moved elsewhere on the system. Everything else can be deleted if desired. `mpas/etc/modules` lists the modules used during the build, to be used at run time, too.
+When the build completes successfully, the resulting `mpas` directory can be used as-is, or copied/moved elsewhere on the system. Everything else can be deleted if desired. The file `mpas/etc/modules` lists the modules used during the build, which can be used to establish a compatibile run-time environment.
 
 ### Run
 
-Given an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `/scratch4/BMC/gsd-hpcs/Paul.Madden/mpas`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted at `/scratch4/BMC/gsd-hpcs/Paul.Madden/meshes`, and `user.yaml`:
+0. Start with an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`, and user config file
+
+`user.yaml`
 
 ```yaml
 app:
@@ -99,7 +101,7 @@ app:
     base: '{{ "HOME" | env }}'
     bin: '{{ app.dir.base }}/mpas/bin'
     run: '{{ app.dir.base }}/rheos/run/{{ app.time.yyyymmdd }}/{{ app.time.hh }}'
-  modules: intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1
+  modules: intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1 # from mpas/etc/modules
   mpas:
     cores: 4
     envcmds:
@@ -136,7 +138,7 @@ mpas_init:
         config_static_interp: false
   rundir: '{{ app.dir.run }}/mpas_init'
 platform:
-  account: gsd-hpcs
+  account: gsd-hpcs # use your own batch account here
 ungrib:
   execution:
     envcmds:
@@ -145,13 +147,13 @@ ungrib:
   rundir: '{{ app.dir.run }}/ungrib'
 ```
 
-Compose and realize the application config:
+1. Compose and realize the application config:
 
 ```text
 rheos config compose --cycle 2026-12-12T00 --realize base.yaml user.yaml >config.yaml
 ```
 
-Run the `data` driver:
+2. Run the `data` driver:
 
 ```text
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
@@ -179,7 +181,7 @@ tree ~/rheos/run/20261212/00/data/
 2 directories, 1 file
 ```
 
-Run the `ungrib` driver:
+3. Run the `ungrib` driver:
 
 ```text
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
@@ -224,7 +226,7 @@ tree ~/rheos/run/20261212/00/ungrib/
 1 directory, 8 files
 ```
 
-Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
+4. Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
 
 ```text
 rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batch
