@@ -4,6 +4,21 @@
 
 ## Build Procedure
 
+The script below can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It has been tested on the Ursa NOAA RDHPCS, but can likely be easily modified to work on other systems.
+
+Please the script in an empty directory, make it executable, and run it. It will create three directories:
+
+- `work`, containing source files, `out.*` log files from various build steps, and build output.
+- `inst`, containing all installation files from the build.
+- `mpas`, containing a minimal set of executables and libraries.
+
+When the build completes successfully, the `mpas` directory can be used as-is, or moved elsewhere on the system. Everything else can be deleted if desired. `mpas/etc/modules` lists the modules used during the build, to be used at run time, too.
+
+<details>
+  <summary>Build script (click to expand)</summary>
+  <script src="https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9.js"></script>
+</details>
+
 <!--
 
 `rheos` requires users to provide executables for the components they intend to run. This procedure describes how to build those executables from the `rrfs-mpas-jedi` branch of the `rrfs-workflow` repository on Ursa.
