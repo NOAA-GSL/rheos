@@ -4,6 +4,8 @@
 
 ## Build Procedure
 
+<--
+
 `rheos` requires users to provide executables for the components they intend to run. This procedure describes how to build those executables from the `rrfs-mpas-jedi` branch of the `rrfs-workflow` repository on Ursa.
 
 ### 1. Clone the repository
@@ -70,6 +72,8 @@ module purge
 module use $PWD/sorc/UPP/modulefiles
 module load ursa_intel
 ```
+
+-->
 
 ## Execution Demo on Ursa
 
