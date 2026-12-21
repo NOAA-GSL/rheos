@@ -2,21 +2,9 @@
 
 [← Back to Index](index.md)
 
-## Build Procedure
-
-The script below can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It has been tested on the Ursa NOAA RDHPCS, but can likely be easily modified to work on other systems.
-
-Please the script in an empty directory, make it executable, and run it. It will create three directories:
-
-- `work`, containing source files, `out.*` log files from various build steps, and build output.
-- `inst`, containing all installation files from the build.
-- `mpas`, containing a minimal set of executables and libraries.
-
-When the build completes successfully, the resulting `mpas` directory can be used as-is, or moved elsewhere on the system. Everything else can be deleted if desired. `mpas/etc/modules` lists the modules used during the build, to be used at run time, too.
-
-[Build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9)
-
 <!--
+
+## Build Procedure
 
 `rheos` requires users to provide executables for the components they intend to run. This procedure describes how to build those executables from the `rrfs-mpas-jedi` branch of the `rrfs-workflow` repository on Ursa.
 
@@ -87,19 +75,32 @@ module load ursa_intel
 
 -->
 
-## Execution Demo on Ursa
+## Ursa Demo
 
-Given an `rrfs-workflow` build as described above under `/scratch4/BMC/gsd-hpcs/Paul.Madden/rrfs-workflow`, this repository cloned at `/scratch4/BMC/gsd-hpcs/Paul.Madden/rheos`, and `user.yaml`:
+### Build
+
+This [build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9) can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It has been tested on the Ursa NOAA RDHPCS, but can likely be easily modified to work on other systems.
+
+Place the script in an empty directory, make it executable, and run it. It will create three directories:
+
+- `work`, containing source files, `out.*` log files from various build steps, and build output.
+- `inst`, containing all installation files from the build.
+- `mpas`, containing a minimal set of executables and libraries.
+
+When the build completes successfully, the resulting `mpas` directory can be used as-is, or copied/moved elsewhere on the system. Everything else can be deleted if desired. `mpas/etc/modules` lists the modules used during the build, to be used at run time, too.
+
+### Run
+
+Given an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above, located at `/scratch4/BMC/gsd-hpcs/Paul.Madden/mpas` and `user.yaml`:
 
 ```yaml
 app:
-  bindir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rrfs-workflow/exec
+  bindir: /scratch4/BMC/gsd-hpcs/Paul.Madden/mpas/bin
   rundir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/{{ time.yyyymmdd }}/{{ time.hh }}
 ungrib:
   execution:
     envcmds:
-      - module use /scratch4/BMC/gsd-hpcs/Paul.Madden/rrfs-workflow/modulefiles/rrfs
-      - module load ursa.intel
+      - intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1
 ```
 
 Compose and realize the application config:
