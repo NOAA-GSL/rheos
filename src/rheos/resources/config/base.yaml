@@ -18,19 +18,10 @@ mpas_init:
     offset: 0
     path: '{{ ungrib.rundir }}'
   execution:
-    batchargs:
-      cores: 16
-      walltime: '00:10:00'
     envcmds:
       - module use /path/to/modulefiles
       - module load your-module
     executable: '{{ app.bindir }}/init_atmosphere_model.x'
-    mpicmd: srun
-  files_to_copy:
-    x1.2562.graph.info.part.16: /path/to/x1.2562.graph.info.part.16
-    x1.2562.static.nc: /path/to/x1.2562.static.nc
-  namelist:
-    base_file: /path/to/namelist.init_atmosphere
   rundir: '{{ app.rundir }}/mpas_init'
   streams:
     input:
