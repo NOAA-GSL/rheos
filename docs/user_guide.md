@@ -79,7 +79,7 @@ module load ursa_intel
 
 ### Build
 
-This [build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9) can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It has been tested on the Ursa NOAA RDHPCS, but can likely be easily modified to work on other systems.
+[This build script](https://gist.github.com/maddenp-cu/76787ddcb5fd86157185829d44067ff9) can be used to build the WPS `ungrib` utility and the MPAS init and atmosphere components. It has been tested on the Ursa NOAA RDHPCS, but can likely be easily modified to work on other systems.
 
 Place the script in an empty directory, make it executable, and run it. It will create three directories:
 
@@ -91,16 +91,58 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 ### Run
 
-Given an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above, located at `/scratch4/BMC/gsd-hpcs/Paul.Madden/mpas` and `user.yaml`:
+Given an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `/scratch4/BMC/gsd-hpcs/Paul.Madden/mpas`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted at `/scratch4/BMC/gsd-hpcs/Paul.Madden/meshes`, and `user.yaml`:
 
 ```yaml
 app:
-  bindir: /scratch4/BMC/gsd-hpcs/Paul.Madden/mpas/bin
-  rundir: /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/{{ time.yyyymmdd }}/{{ time.hh }}
+  dir:
+    base: '{{ "HOME" | env }}'
+    bin: '{{ app.dir.base }}/mpas/bin'
+    run: '{{ app.dir.base }}/rheos/run/{{ app.time.yyyymmdd }}/{{ app.time.hh }}'
+  modules: intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1
+  mpas:
+    cores: 4
+    envcmds:
+      - module load {{ app.modules }}
+  time:
+    hh: '{{ cycle.strftime("%H") }}'
+    yyyymmdd: '{{ cycle.strftime("%Y%m%d") }}'
+data:
+  files_to_copy:
+    ? '{{ app.time.yyyymmdd }}/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000'
+    : https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{{ app.time.yyyymmdd }}/{{ app.time.hh }}/atmos/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000
+  rundir: '{{ app.dir.run }}/data'
+mpas_init:
+  execution:
+    batchargs:
+      cores: !int '{{ app.mpas.cores }}'
+      walltime: '00:01:00'
+    envcmds: !list '{{ app.mpas.envcmds }}'
+    executable: '{{ app.dir.bin }}/init_atmosphere_model'
+    mpicmd: srun
+  files_to_copy:
+    graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
+    static.nc: '{{ app.dir.base }}/meshes/x1.2562.static.nc'
+  namelist:
+    update_values:
+      data_sources:
+        config_met_prefix: FILE
+      decomposition:
+        config_block_decomp_file_prefix: graph.info.part.
+      dimensions:
+        config_nfglevels: 34
+      preproc_stages:
+        config_native_gwd_static: false
+        config_static_interp: false
+  rundir: '{{ app.dir.run }}/mpas_init'
+platform:
+  account: gsd-hpcs
 ungrib:
   execution:
     envcmds:
-      - intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1
+      - module load {{ app.modules }}
+    executable: '{{ app.dir.bin }}/ungrib'
+  rundir: '{{ app.dir.run }}/ungrib'
 ```
 
 Compose and realize the application config:
@@ -109,87 +151,131 @@ Compose and realize the application config:
 rheos config compose --cycle 2026-12-12T00 --realize base.yaml user.yaml >config.yaml
 ```
 
-Run the `Data` driver manually:
+Run the `data` driver:
 
 ```text
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
 ```text
-[2026-12-12T21:24:12]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261209/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/data/20261209/gfs.t00z.pgrb2.0p25.f000: Executi
-ng
-[2026-12-12T21:24:18]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261209/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/data/20261209/gfs.t00z.pgrb2.0p25.f000: Ready
-[2026-12-12T21:24:18]     INFO File copies: Ready
-[2026-12-12T21:24:18]     INFO 20261212 00Z data files copied: Ready
-[2026-12-12T21:24:18]     INFO 20261212 00Z data files staged: Ready
+[2026-12-21T21:11:09]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Executing
+[2026-12-21T21:11:21]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Ready
+[2026-12-21T21:11:21]     INFO File copies: Ready
+[2026-12-21T21:11:21]     INFO 20261212 00Z data files copied: Ready
+[2026-12-21T21:11:21]     INFO 20261212 00Z data files staged: Ready
 ```
 
-Inspect the `run/` directory:
+Inspect the `data` driver run directory:
 
 ```text
-tree run/
+tree ~/rheos/run/20261212/00/data/
 ```
 
 ```text
-run
-└── 20261209
-    └── 00
-        └── data
-            └── 20261209
-                └── gfs.t00z.pgrb2.0p25.f000
+/home/Paul.Madden/rheos/run/20261212/00/data/
+└── 20261212
+    └── gfs.t00z.pgrb2.0p25.f000
 
-5 directories, 1 file
+2 directories, 1 file
 ```
 
-Run the `Ungrib` driver manually:
+Run the `ungrib` driver:
 
 ```text
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
 ```text
-2026-12-12T21:25:01]     INFO 20261212 00Z ungrib /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib/GRIBFILE.AAA: Executing
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib/GRIBFILE.AAA: Ready
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib/namelist.wps: Executing
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib/namelist.wps: Ready
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib runscript.ungrib: Executing
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib runscript.ungrib: Ready
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib/Vtable: Executing
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib/Vtable: Ready
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib GRIB files: Ready
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib provisioned run directory: Ready
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib run via local execution: Executing
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib run via local execution: Running: ./runscript.ungrib >>runscript.ungrib.out 2>&1
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib run via local execution:   in directory
-[2026-12-12T21:25:01]     INFO 20261212 00Z ungrib run via local execution:     /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/ungrib
-[2026-12-12T21:25:07]     INFO 20261212 00Z ungrib run via local execution: Ready
-[2026-12-12T21:25:07]     INFO 20261212 00Z ungrib run: Ready
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/GRIBFILE.AAA: Executing
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/GRIBFILE.AAA: Ready
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/namelist.wps: Executing
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/namelist.wps: Ready
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib runscript.ungrib: Executing
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib runscript.ungrib: Ready
+[2026-12-21T21:12:17]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/Vtable: Executing
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/Vtable: Ready
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib GRIB files: Ready
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib provisioned run directory: Ready
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib run via local execution: Executing
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib run via local execution: Running: ./runscript.ungrib >>runscript.ungrib.out 2>&1
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib run via local execution:   in directory
+[2026-12-21T21:12:18]     INFO 20261212 00Z ungrib run via local execution:     /home/Paul.Madden/rheos/run/20261212/00/ungrib
+[2026-12-21T21:12:22]     INFO 20261212 00Z ungrib run via local execution: Ready
+[2026-12-21T21:12:22]     INFO 20261212 00Z ungrib run: Ready
 ```
 
 Inspect the `run/` directory:
 
 ```text
-tree run/
+tree ~/rheos/run/20261212/00/ungrib/
 ```
 
 ```text
-run
-└── 20261209
-    └── 00
-        ├── data
-        │   └── 20261209
-        │       └── gfs.t00z.pgrb2.0p25.f000
-        └── ungrib
-            ├── FILE:2026-12-09_00
-            ├── GRIBFILE.AAA -> /scratch4/BMC/gsd-hpcs/Paul.Madden/rheos/run/20261209/00/data/20261209/gfs.t00z.pgrb2.0p25.f000
-            ├── namelist.wps
-            ├── runscript.ungrib
-            ├── runscript.ungrib.done
-            ├── runscript.ungrib.out
-            ├── ungrib.log
-            └── Vtable
+/home/Paul.Madden/rheos/run/20261212/00/ungrib/
+├── FILE:2026-12-12_00
+├── GRIBFILE.AAA -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000
+├── namelist.wps
+├── runscript.ungrib
+├── runscript.ungrib.done
+├── runscript.ungrib.out
+├── ungrib.log
+└── Vtable
 
-6 directories, 9 files
+1 directory, 8 files
+```
+
+Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
+
+```text
+rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batch
+```
+
+```text
+[2026-12-21T21:13:15]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas_init/FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00: Executing
+[2026-12-21T21:13:15]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas_init/FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00: Ready
+[2026-12-21T21:13:15]     INFO Local /home/Paul.Madden/meshes/x1.2562.graph.info.part.4 -> /home/Paul.Madden/rheos/run/20261212/00/mpas_init/graph.info.part.4: Executing
+[2026-12-21T21:13:15]     INFO Local /home/Paul.Madden/meshes/x1.2562.graph.info.part.4 -> /home/Paul.Madden/rheos/run/20261212/00/mpas_init/graph.info.part.4: Ready
+[2026-12-21T21:13:15]     INFO Local /home/Paul.Madden/meshes/x1.2562.static.nc -> /home/Paul.Madden/rheos/run/20261212/00/mpas_init/static.nc: Executing
+[2026-12-21T21:13:15]     INFO Local /home/Paul.Madden/meshes/x1.2562.static.nc -> /home/Paul.Madden/rheos/run/20261212/00/mpas_init/static.nc: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init namelist.init_atmosphere: Executing
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init namelist.init_atmosphere: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init runscript.mpas_init: Executing
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init runscript.mpas_init: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init streams.init_atmosphere: Executing
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init streams.init_atmosphere: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init boundary files: Ready
+[2026-12-21T21:13:15]     INFO File copies: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init files copied: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init provisioned run directory: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init run via batch submission: Executing
+[2026-12-21T21:13:15]     INFO Running: set -o pipefail && sbatch runscript.mpas_init 2>&1 | tee runscript.mpas_init.submit
+[2026-12-21T21:13:15]     INFO   in directory
+[2026-12-21T21:13:15]     INFO     /home/Paul.Madden/rheos/run/20261212/00/mpas_init
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init run via batch submission: Ready
+[2026-12-21T21:13:15]     INFO 20261212 00Z mpas_init run: Ready
+```
+
+Once the batch job (its ID can be found in the `runscript.mpas_init.submit` file in the driver's run directory) completes:
+
+```text
+tree ~/rheos/run/20261212/00/mpas_init/
+```
+
+```text
+/home/Paul.Madden/rheos/run/20261212/00/mpas_init/
+├── FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00
+├── graph.info.part.4
+├── init.nc
+├── log.init_atmosphere.0000.out
+├── namelist.init_atmosphere
+├── runscript.mpas_init
+├── runscript.mpas_init.done
+├── runscript.mpas_init.out
+├── runscript.mpas_init.submit
+├── static.nc
+└── streams.init_atmosphere
+
+1 directory, 11 files
 ```
 
 [← Back to Index](index.md)
