@@ -114,6 +114,34 @@ data:
     ? '{{ app.time.yyyymmdd }}/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000'
     : https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{{ app.time.yyyymmdd }}/{{ app.time.hh }}/atmos/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000
   rundir: '{{ app.dir.run }}/data'
+mpas:
+  domain: global
+  execution:
+    batchargs:
+      cores: !int '{{ app.mpas.cores }}'
+      walltime: '00:01:00'
+    envcmds: !list '{{ app.mpas.envcmds }}'
+    executable: '{{ app.dir.bin }}/atmosphere_model'
+    mpicmd: srun
+  files_to_link:
+    init.nc: '{{ app.dir.run }}/mpas_init/init.nc'
+  length: 6
+  namelist:
+    update_values:
+      nhyd_model:
+        config_dt: 90
+  rundir: '{{ app.dir.run }}/mpas'
+  streams:
+    input:
+      filename_template: init.nc
+      input_interval: initial_only
+      mutable: false
+      type: input
+    output:
+      filename_template: history.$Y-$M-$D_$h.$m.$s.nc
+      mutable: false
+      output_interval: 06:00:00
+      type: output
 mpas_init:
   execution:
     batchargs:
@@ -278,6 +306,12 @@ tree ~/rheos/run/20261212/00/mpas_init/
 └── streams.init_atmosphere
 
 1 directory, 11 files
+```
+
+5. Run the MPAS Atmosphere driver, which links the initialized state into its run directory:
+
+```text
+rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
 ```
 
 [← Back to Index](index.md)

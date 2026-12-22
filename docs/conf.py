@@ -39,6 +39,16 @@ def skip(app, what, name, obj, skip: bool, options) -> bool:
             ]
         ),
         *(
+            f"rheos.api.drivers.MPAS.{x}"
+            for x in [
+                "config_full",
+                "create_user_updated_config",
+                "namelist_schema",
+                "schema_file",
+                "taskname",
+            ]
+        ),
+        *(
             f"rheos.api.drivers.MPASInit.{x}"
             for x in [
                 "config_full",

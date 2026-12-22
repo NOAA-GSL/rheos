@@ -1,8 +1,29 @@
 data:
   rundir: /path/to/run/data
-platform:
-  account: your-account-here
-  scheduler: slurm
+mpas:
+  domain: global
+  execution:
+    envcmds:
+      - module use /path/to/modulefiles
+      - module load your-modules
+    executable: /path/to/bin/atmosphere_model
+  length: 6
+  namelist:
+    update_values:
+      nhyd_model:
+        config_dt: 60
+  rundir: /path/to/run/mpas
+  streams:
+    input:
+      filename_template: init.nc
+      input_interval: initial_only
+      mutable: false
+      type: input
+    output:
+      filename_template: history.$Y-$M-$D_$h.$m.$s.nc
+      mutable: false
+      output_interval: 06:00:00
+      type: output
 mpas_init:
   boundary_conditions:
     interval_hours: 1
@@ -26,6 +47,9 @@ mpas_init:
       mutable: false
       output_interval: initial_only
       type: output
+platform:
+  account: your-account-here
+  scheduler: slurm
 ungrib:
   cycle: !datetime '{{ cycle }}'
   execution:

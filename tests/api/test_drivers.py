@@ -6,6 +6,7 @@ from pytest import mark
 
 from rheos.api import drivers
 from rheos.drivers.data import Data
+from rheos.drivers.mpas import MPAS
 from rheos.drivers.mpas_init import MPASInit
 from rheos.drivers.rheos import RheosDriver
 from rheos.drivers.ungrib import Ungrib
@@ -14,15 +15,20 @@ from rheos.drivers.ungrib import Ungrib
 
 
 def test_all():
-    assert drivers.__all__ == ["Data", "MPASInit", "Ungrib"]
+    assert drivers.__all__ == ["MPAS", "Data", "MPASInit", "Ungrib"]
 
 
-@mark.parametrize(("name", "cls"), [("Data", Data), ("MPASInit", MPASInit), ("Ungrib", Ungrib)])
+@mark.parametrize(
+    ("name", "cls"), [("Data", Data), ("MPAS", MPAS), ("MPASInit", MPASInit), ("Ungrib", Ungrib)]
+)
 def test_driver(cls, name):
     assert getattr(drivers, name) is cls
 
 
-@mark.parametrize(("cls", "key"), [(Data, "data"), (MPASInit, "mpas_init"), (Ungrib, "ungrib")])
+@mark.parametrize(
+    ("cls", "key"),
+    [(Data, "data"), (MPAS, "mpas"), (MPASInit, "mpas_init"), (Ungrib, "ungrib")],
+)
 def test_driver_schema(cls, key):
     schema = cls.schema()
     assert issubclass(cls, RheosDriver)
