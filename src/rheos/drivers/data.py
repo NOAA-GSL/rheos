@@ -6,8 +6,10 @@ from iotaa import collection
 from uwtools.api.config import YAMLConfig
 from uwtools.api.driver import AssetsCycleBased, FileStager
 
+from rheos.drivers.rheos import RheosDriver
 
-class Data(AssetsCycleBased, FileStager):
+
+class Data(RheosDriver, AssetsCycleBased, FileStager):
     """
     The data driver.
 

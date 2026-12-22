@@ -8,10 +8,11 @@ from uwtools.api.driver import Driver, DriverCycleBased
 from uwtools.api.ungrib import Ungrib as _Ungrib
 from uwtools.utils.tasks import file
 
+from rheos.drivers.rheos import RheosDriver
 from rheos.util import resource_path
 
 
-class Ungrib(_Ungrib, DriverCycleBased):
+class Ungrib(RheosDriver, _Ungrib, DriverCycleBased):
     """
     The ungrib driver.
 
