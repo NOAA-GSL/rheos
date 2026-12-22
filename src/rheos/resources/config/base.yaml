@@ -3,15 +3,14 @@ data:
 mpas:
   domain: global
   execution:
-    envcmds:
-      - module use /path/to/modulefiles
-      - module load your-modules
     executable: /path/to/bin/atmosphere_model
+  files_to_link:
+    init.nc: /path/to/init.nc
   length: 6
   namelist:
     update_values:
       nhyd_model:
-        config_dt: 60
+        config_dt: 90
   rundir: /path/to/run/mpas
   streams:
     input:
@@ -35,6 +34,17 @@ mpas_init:
       - module use /path/to/modulefiles
       - module load your-modules
     executable: /path/to/bin/init_atmosphere_model
+  namelist:
+    update_values:
+      data_sources:
+        config_met_prefix: FILE
+      decomposition:
+        config_block_decomp_file_prefix: graph.info.part.
+      dimensions:
+        config_nfglevels: 34
+      preproc_stages:
+        config_native_gwd_static: false
+        config_static_interp: false
   rundir: /path/to/run/mpas_init
   streams:
     input:
