@@ -6,6 +6,15 @@ mpas:
     executable: /path/to/bin/atmosphere_model
   files_to_link:
     init.nc: /path/to/init.nc
+    GENPARM.TBL: /path/to//GENPARM.TBL
+    LANDUSE.TBL: /path/to//LANDUSE.TBL
+    OZONE_DAT.TBL: /path/to//OZONE_DAT.TBL
+    OZONE_LAT.TBL: /path/to//OZONE_LAT.TBL
+    OZONE_PLEV.TBL: /path/to//OZONE_PLEV.TBL
+    RRTMG_LW_DATA: /path/to//RRTMG_LW_DATA
+    RRTMG_SW_DATA: /path/to//RRTMG_SW_DATA
+    SOILPARM.TBL: /path/to//SOILPARM.TBL
+    VEGPARM.TBL: /path/to//VEGPARM.TBL
   length: 6
   namelist:
     update_values:
@@ -22,9 +31,10 @@ mpas:
       type: input
     output:
       filename_template: history.$Y-$M-$D_$h.$m.$s.nc
-      mutable: false
+      mutable: true
       output_interval: 06:00:00
       type: output
+      vars: ['t2m']
 mpas_init:
   boundary_conditions:
     interval_hours: 1
