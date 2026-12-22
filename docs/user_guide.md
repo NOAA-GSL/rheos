@@ -18,78 +18,14 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 ### Run
 
-0. Start with an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`, and user config file
+#### Manual Driver Execution
 
-`user.yaml`
-
-```yaml
-app:
-  dir:
-    base: '{{ "HOME" | env }}'
-    bin: '{{ app.dir.base }}/mpas/bin'
-    run: '{{ app.dir.base }}/rheos/run/{{ app.time.yyyymmdd }}/{{ app.time.hh }}'
-    static: '{{ app.dir.base }}/mpas/etc/static'
-  modules: intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1 # from mpas/etc/modules
-  mpas:
-    cores: 4
-    envcmds:
-      - module load {{ app.modules }}
-  time:
-    hh: '{{ cycle.strftime("%H") }}'
-    yyyymmdd: '{{ cycle.strftime("%Y%m%d") }}'
-data:
-  files_to_copy:
-    ? '{{ app.time.yyyymmdd }}/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000'
-    : https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{{ app.time.yyyymmdd }}/{{ app.time.hh }}/atmos/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000
-  rundir: '{{ app.dir.run }}/data'
-mpas:
-  execution:
-    batchargs:
-      cores: !int '{{ app.mpas.cores }}'
-      walltime: '00:10:00'
-    envcmds: !list '{{ app.mpas.envcmds }}'
-    executable: '{{ app.dir.bin }}/atmosphere_model'
-    mpicmd: srun
-  files_to_link:
-    GENPARM.TBL: '{{ app.dir.static }}/GENPARM.TBL'
-    LANDUSE.TBL: '{{ app.dir.static }}/LANDUSE.TBL'
-    OZONE_DAT.TBL: '{{ app.dir.static }}/OZONE_DAT.TBL'
-    OZONE_LAT.TBL: '{{ app.dir.static }}/OZONE_LAT.TBL'
-    OZONE_PLEV.TBL: '{{ app.dir.static }}/OZONE_PLEV.TBL'
-    RRTMG_LW_DATA: '{{ app.dir.static }}/RRTMG_LW_DATA'
-    RRTMG_SW_DATA: '{{ app.dir.static }}/RRTMG_SW_DATA'
-    SOILPARM.TBL: '{{ app.dir.static }}/SOILPARM.TBL'
-    VEGPARM.TBL: '{{ app.dir.static }}/VEGPARM.TBL'
-    graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
-    init.nc: '{{ app.dir.run }}/mpas_init/init.nc'
-  length: 6
-  rundir: '{{ app.dir.run }}/mpas'
-mpas_init:
-  execution:
-    batchargs:
-      cores: !int '{{ app.mpas.cores }}'
-      walltime: '00:01:00'
-    envcmds: !list '{{ app.mpas.envcmds }}'
-    executable: '{{ app.dir.bin }}/init_atmosphere_model'
-    mpicmd: srun
-  files_to_link:
-    graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
-    static.nc: '{{ app.dir.base }}/meshes/x1.2562.static.nc'
-  rundir: '{{ app.dir.run }}/mpas_init'
-platform:
-  account: gsd-hpcs # use your own batch account here
-ungrib:
-  execution:
-    envcmds:
-      - module load {{ app.modules }}
-    executable: '{{ app.dir.bin }}/ungrib'
-  rundir: '{{ app.dir.run }}/ungrib'
-```
+0. Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
 
 1. Compose and realize the application config:
 
 ```text
-rheos config compose --cycle 2026-12-12T00 --realize base.yaml user.yaml >config.yaml
+rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
 ```
 
 2. Run the `data` driver:
@@ -291,6 +227,34 @@ tree --noreport ~/rheos/run/20261212/00/mpas/
 ├── SOILPARM.TBL -> /home/Paul.Madden/mpas/etc/static/SOILPARM.TBL
 ├── streams.atmosphere
 └── VEGPARM.TBL -> /home/Paul.Madden/mpas/etc/static/VEGPARM.TBL
+```
+
+#### Rocoto Workflow Execution
+
+0. Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
+
+1. Compose and realize the application config:
+
+```text
+rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
+```
+
+2. Realize the Rocoto XML workflow document with `uwtools`:
+
+```text
+uw rocoto realize -c config.yaml >rocoto.xml
+```
+
+3. Load Ursa's `rocoto` module:
+
+```text
+module load rocoto
+```
+
+4. Iterate the workflow with `uwtools`:
+
+```text
+uw rocoto iterate --all --cycle 2026-12-12T00 --database rocoto.db --workflow rocoto.xml
 ```
 
 [← Back to Index](index.md)

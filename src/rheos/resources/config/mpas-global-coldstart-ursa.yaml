@@ -68,7 +68,7 @@ rocoto:
   tasks:
     task_data:
       account: '{{ platform.account }}'
-      command: eval "$(/tmp/pm/conda/bin/conda shell.bash hook)" && conda activate DEV-rheos && rheos run data --task run --config config.yaml --cycle {{ cycle.strftime("%Y%m%dT%H") }}
+      command: '{{ app.activate }} && rheos run data --task run --config config.yaml --cycle {{ cycle.strftime("%Y%m%dT%H") }}'
       cores: 1
       jobname: data
       join: '{{ data.rundir }}/log'
