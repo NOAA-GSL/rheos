@@ -20,15 +20,15 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 #### Manual Driver Execution
 
-0. Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
+Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
 
-1. Compose and realize the application config:
+Compose and realize the application config:
 
 ```text
 rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
 ```
 
-2. Run the `data` driver:
+Run the `data` driver:
 
 ```text
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
@@ -59,7 +59,7 @@ tree --noreport ~/rheos/run/20261212/00/data/
 
 </details>
 
-3. Run the `ungrib` driver:
+Run the `ungrib` driver:
 
 ```text
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
@@ -107,7 +107,7 @@ tree --noreport ~/rheos/run/20261212/00/ungrib/
 
 </details>
 
-4. Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
+Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
 
 ```text
 rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batch
@@ -164,7 +164,7 @@ tree --noreport ~/rheos/run/20261212/00/mpas_init/
 
 </details>
 
-5. Run the MPAS Atmosphere driver, which links the initialized state into its run directory:
+Run the MPAS Atmosphere driver, which links the initialized state into its run directory:
 
 ```text
 rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
@@ -251,27 +251,27 @@ tree --noreport ~/rheos/run/20261212/00/mpas/
 
 #### Rocoto Workflow Execution
 
-0. Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
+Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
 
-1. Compose and realize the application config:
+Compose and realize the application config:
 
 ```text
 rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
 ```
 
-2. Realize the Rocoto XML workflow document with `uwtools`:
+Realize the Rocoto XML workflow document with `uwtools`:
 
 ```text
 uw rocoto realize -c config.yaml >rocoto.xml
 ```
 
-3. Load Ursa's `rocoto` module:
+Load Ursa's `rocoto` module:
 
 ```text
 module load rocoto
 ```
 
-4. Iterate the workflow with `uwtools`:
+Iterate the workflow with `uwtools`:
 
 ```text
 uw rocoto iterate --all --cycle 2026-12-12T00 --database rocoto.db --workflow rocoto.xml
