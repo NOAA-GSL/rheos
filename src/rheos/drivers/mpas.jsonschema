@@ -1,0 +1,133 @@
+{
+  "properties": {
+    "mpas": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "const": "regional"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lateral_boundary_conditions"
+            ]
+          }
+        }
+      ],
+      "description": "Configuration for the MPAS Atmosphere driver",
+      "properties": {
+        "domain": {
+          "description": "MPAS domain type",
+          "enum": [
+            "global",
+            "regional"
+          ],
+          "type": "string"
+        },
+        "execution": {
+          "$ref": "urn:uwtools:execution-parallel",
+          "description": "Execution parameters"
+        },
+        "files_to_copy": {
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to copy into the run directory"
+        },
+        "files_to_hardlink": {
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to hardlink into the run directory"
+        },
+        "files_to_link": {
+          "$ref": "urn:uwtools:files-to-stage",
+          "description": "Files to symlink into the run directory"
+        },
+        "lateral_boundary_conditions": {
+          "additionalProperties": false,
+          "description": "Regional lateral boundary condition file parameters",
+          "properties": {
+            "interval_hours": {
+              "description": "Hours between lateral boundary condition files",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "description": "Hours between the boundary-conditions start time and current cycle",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "description": "Path to lateral boundary condition files",
+              "type": "string"
+            }
+          },
+          "required": [
+            "interval_hours",
+            "offset",
+            "path"
+          ],
+          "type": "object"
+        },
+        "length": {
+          "description": "Forecast length in hours",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "namelist": {
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "base_file"
+              ]
+            },
+            {
+              "required": [
+                "update_values"
+              ]
+            }
+          ],
+          "description": "Namelist file content",
+          "properties": {
+            "base_file": {
+              "description": "Base namelist file to update",
+              "type": "string"
+            },
+            "update_values": {
+              "$ref": "urn:uwtools:namelist",
+              "description": "Values to add to or update in the namelist"
+            },
+            "validate": {
+              "description": "Validate namelist against internal schema",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "rundir": {
+          "description": "Run directory for the MPAS driver",
+          "type": "string"
+        },
+        "streams": {
+          "$ref": "urn:uwtools:mpas-streams",
+          "description": "MPAS stream parameters"
+        }
+      },
+      "required": [
+        "domain",
+        "execution",
+        "length",
+        "namelist",
+        "rundir",
+        "streams"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "mpas"
+  ],
+  "type": "object"
+}
