@@ -93,8 +93,8 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 0. Start with an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`, and user config file
 
-<details>
-<summary>`user.yaml`</summary>
+`user.yaml`
+
 ```yaml
 app:
   dir:
@@ -158,7 +158,6 @@ ungrib:
     executable: '{{ app.dir.bin }}/ungrib'
   rundir: '{{ app.dir.run }}/ungrib'
 ```
-</details>
 
 1. Compose and realize the application config:
 
