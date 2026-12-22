@@ -34,6 +34,9 @@ rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-colds
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
+<details>
+<summary>Click to expand output</summary>
+
 ```text
 [2026-12-22T20:53:59]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Executing
 [2026-12-22T20:54:07]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Ready
@@ -41,6 +44,8 @@ rheos run data --task run --config config.yaml --cycle 2026-12-12T00
 [2026-12-22T20:54:07]     INFO 20261212 00Z data files copied: Ready
 [2026-12-22T20:54:07]     INFO 20261212 00Z data files staged: Ready
 ```
+
+</details>
 
 Inspect the `data` driver run directory:
 
