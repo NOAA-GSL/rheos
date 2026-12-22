@@ -15,7 +15,7 @@ from rheos.drivers.ungrib import Ungrib
 
 
 def test_all():
-    assert drivers.__all__ == ["MPAS", "Data", "MPASInit", "Ungrib"]
+    assert drivers.__all__ == ["Data", "MPAS", "MPASInit", "Ungrib"]
 
 
 @mark.parametrize(
