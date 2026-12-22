@@ -34,6 +34,8 @@ mpas_init:
       - module use /path/to/modulefiles
       - module load your-modules
     executable: /path/to/bin/init_atmosphere_model
+  files_to_link:
+    static.nc: /path/to/static.nc
   namelist:
     update_values:
       data_sources:
