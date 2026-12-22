@@ -35,7 +35,7 @@ rheos run data --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
 <details>
-<summary>(show more)</summary><br><br>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:53:59]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Executing
@@ -66,7 +66,7 @@ rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
 <details>
-<summary>(show more)</summary><br><br>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:55:50]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/GRIBFILE.AAA: Executing
@@ -114,7 +114,7 @@ rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batc
 ```
 
 <details>
-<summary>(show more)</summary><br><br>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:56:50]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas_init/FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00: Executing
@@ -171,7 +171,7 @@ rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
 ```
 
 <details>
-<summary>(show more)</summary><br><br>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:57:43]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas/GENPARM.TBL -> /home/Paul.Madden/mpas/etc/static/GENPARM.TBL: Executing
