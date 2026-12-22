@@ -1,8 +1,40 @@
 data:
   rundir: /path/to/run/data
-platform:
-  account: your-account-here
-  scheduler: slurm
+mpas:
+  domain: global
+  execution:
+    executable: /path/to/bin/atmosphere_model
+  files_to_link:
+    init.nc: /path/to/init.nc
+    GENPARM.TBL: /path/to//GENPARM.TBL
+    LANDUSE.TBL: /path/to//LANDUSE.TBL
+    OZONE_DAT.TBL: /path/to//OZONE_DAT.TBL
+    OZONE_LAT.TBL: /path/to//OZONE_LAT.TBL
+    OZONE_PLEV.TBL: /path/to//OZONE_PLEV.TBL
+    RRTMG_LW_DATA: /path/to//RRTMG_LW_DATA
+    RRTMG_SW_DATA: /path/to//RRTMG_SW_DATA
+    SOILPARM.TBL: /path/to//SOILPARM.TBL
+    VEGPARM.TBL: /path/to//VEGPARM.TBL
+  length: 6
+  namelist:
+    update_values:
+      decomposition:
+        config_block_decomp_file_prefix: graph.info.part.
+      nhyd_model:
+        config_dt: 90
+  rundir: /path/to/run/mpas
+  streams:
+    input:
+      filename_template: init.nc
+      input_interval: initial_only
+      mutable: false
+      type: input
+    output:
+      filename_template: history.$Y-$M-$D_$h.$m.$s.nc
+      mutable: true
+      output_interval: 06:00:00
+      type: output
+      vars: ['t2m']
 mpas_init:
   boundary_conditions:
     interval_hours: 1
@@ -14,6 +46,19 @@ mpas_init:
       - module use /path/to/modulefiles
       - module load your-modules
     executable: /path/to/bin/init_atmosphere_model
+  files_to_link:
+    static.nc: /path/to/static.nc
+  namelist:
+    update_values:
+      data_sources:
+        config_met_prefix: FILE
+      decomposition:
+        config_block_decomp_file_prefix: graph.info.part.
+      dimensions:
+        config_nfglevels: 34
+      preproc_stages:
+        config_native_gwd_static: false
+        config_static_interp: false
   rundir: /path/to/run/mpas_init
   streams:
     input:
@@ -26,6 +71,9 @@ mpas_init:
       mutable: false
       output_interval: initial_only
       type: output
+platform:
+  account: your-account-here
+  scheduler: slurm
 ungrib:
   cycle: !datetime '{{ cycle }}'
   execution:

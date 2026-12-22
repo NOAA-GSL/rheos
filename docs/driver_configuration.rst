@@ -18,6 +18,15 @@ The ``data`` configuration block supports the following options:
 
 .. jsonschema:: ../src/rheos/drivers/data.jsonschema#/properties/data
 
+.. _mpas-driver-configuration:
+
+MPAS driver
+-----------
+
+The ``mpas`` configuration block supports the following options:
+
+.. jsonschema:: ../src/rheos/drivers/mpas.jsonschema#/properties/mpas
+
 .. _mpas-init-driver-configuration:
 
 MPASInit driver

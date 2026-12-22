@@ -29,8 +29,9 @@ def skip(app, what, name, obj, skip: bool, options) -> bool:
     # Exclude selected driver members from the generated API reference:
     if name in {
         *(
-            f"rheos.api.drivers.Data.{x}"
-            for x in [
+            f"rheos.api.drivers.{driver}.{member}"
+            for driver in ["Data", "MPAS", "MPASInit", "Ungrib"]
+            for member in [
                 "config_full",
                 "create_user_updated_config",
                 "namelist_schema",
@@ -38,27 +39,7 @@ def skip(app, what, name, obj, skip: bool, options) -> bool:
                 "taskname",
             ]
         ),
-        *(
-            f"rheos.api.drivers.MPASInit.{x}"
-            for x in [
-                "config_full",
-                "create_user_updated_config",
-                "namelist_schema",
-                "schema_file",
-                "taskname",
-            ]
-        ),
-        *(
-            f"rheos.api.drivers.Ungrib.{x}"
-            for x in [
-                "PREFIX",
-                "config_full",
-                "create_user_updated_config",
-                "namelist_schema",
-                "schema_file",
-                "taskname",
-            ]
-        ),
+        "rheos.api.drivers.Ungrib.PREFIX",
     }:
         return True
     # Document only the rheos.api package hierarchy:
