@@ -93,14 +93,15 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 0. Start with an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`, and user config file
 
-`user.yaml`
-
+<details>
+<summary>`user.yaml`</summary>
 ```yaml
 app:
   dir:
     base: '{{ "HOME" | env }}'
     bin: '{{ app.dir.base }}/mpas/bin'
     run: '{{ app.dir.base }}/rheos/run/{{ app.time.yyyymmdd }}/{{ app.time.hh }}'
+    static: '{{ app.dir.base }}/mpas/etc/static'
   modules: intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1 # from mpas/etc/modules
   mpas:
     cores: 4
@@ -115,33 +116,27 @@ data:
     : https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{{ app.time.yyyymmdd }}/{{ app.time.hh }}/atmos/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000
   rundir: '{{ app.dir.run }}/data'
 mpas:
-  domain: global
   execution:
     batchargs:
       cores: !int '{{ app.mpas.cores }}'
-      walltime: '00:01:00'
+      walltime: '00:10:00'
     envcmds: !list '{{ app.mpas.envcmds }}'
     executable: '{{ app.dir.bin }}/atmosphere_model'
     mpicmd: srun
   files_to_link:
+    GENPARM.TBL: '{{ app.dir.static }}/GENPARM.TBL'
+    LANDUSE.TBL: '{{ app.dir.static }}/LANDUSE.TBL'
+    OZONE_DAT.TBL: '{{ app.dir.static }}/OZONE_DAT.TBL'
+    OZONE_LAT.TBL: '{{ app.dir.static }}/OZONE_LAT.TBL'
+    OZONE_PLEV.TBL: '{{ app.dir.static }}/OZONE_PLEV.TBL'
+    RRTMG_LW_DATA: '{{ app.dir.static }}/RRTMG_LW_DATA'
+    RRTMG_SW_DATA: '{{ app.dir.static }}/RRTMG_SW_DATA'
+    SOILPARM.TBL: '{{ app.dir.static }}/SOILPARM.TBL'
+    VEGPARM.TBL: '{{ app.dir.static }}/VEGPARM.TBL'
+    graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
     init.nc: '{{ app.dir.run }}/mpas_init/init.nc'
   length: 6
-  namelist:
-    update_values:
-      nhyd_model:
-        config_dt: 90
   rundir: '{{ app.dir.run }}/mpas'
-  streams:
-    input:
-      filename_template: init.nc
-      input_interval: initial_only
-      mutable: false
-      type: input
-    output:
-      filename_template: history.$Y-$M-$D_$h.$m.$s.nc
-      mutable: false
-      output_interval: 06:00:00
-      type: output
 mpas_init:
   execution:
     batchargs:
@@ -150,20 +145,9 @@ mpas_init:
     envcmds: !list '{{ app.mpas.envcmds }}'
     executable: '{{ app.dir.bin }}/init_atmosphere_model'
     mpicmd: srun
-  files_to_copy:
+  files_to_link:
     graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
     static.nc: '{{ app.dir.base }}/meshes/x1.2562.static.nc'
-  namelist:
-    update_values:
-      data_sources:
-        config_met_prefix: FILE
-      decomposition:
-        config_block_decomp_file_prefix: graph.info.part.
-      dimensions:
-        config_nfglevels: 34
-      preproc_stages:
-        config_native_gwd_static: false
-        config_static_interp: false
   rundir: '{{ app.dir.run }}/mpas_init'
 platform:
   account: gsd-hpcs # use your own batch account here
@@ -174,6 +158,7 @@ ungrib:
     executable: '{{ app.dir.bin }}/ungrib'
   rundir: '{{ app.dir.run }}/ungrib'
 ```
+</details>
 
 1. Compose and realize the application config:
 
