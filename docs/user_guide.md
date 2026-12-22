@@ -35,7 +35,7 @@ rheos run data --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
 <details>
-<summary>Click to expand output</summary>
+<summary>Show output</summary>
 
 ```text
 [2026-12-22T20:53:59]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Executing
@@ -65,6 +65,9 @@ tree --noreport ~/rheos/run/20261212/00/data/
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
 ```
 
+<details>
+<summary>Show output</summary>
+
 ```text
 [2026-12-22T20:55:50]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/GRIBFILE.AAA: Executing
 [2026-12-22T20:55:50]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/GRIBFILE.AAA: Ready
@@ -84,11 +87,16 @@ rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
 [2026-12-22T20:55:55]     INFO 20261212 00Z ungrib run: Ready
 ```
 
+</details>
+
 Inspect the `run/` directory:
 
 ```text
 tree --noreport ~/rheos/run/20261212/00/ungrib/
 ```
+
+<details>
+<summary>Show output</summary>
 
 ```text
 /home/Paul.Madden/rheos/run/20261212/00/ungrib/
@@ -102,11 +110,16 @@ tree --noreport ~/rheos/run/20261212/00/ungrib/
 └── Vtable
 ```
 
+</details>
+
 4. Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
 
 ```text
 rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batch
 ```
+
+<details>
+<summary>Show output</summary>
 
 ```text
 [2026-12-22T20:56:50]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas_init/FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00: Executing
@@ -132,6 +145,8 @@ rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batc
 [2026-12-22T20:56:50]     INFO 20261212 00Z mpas_init run via batch submission: Ready
 [2026-12-22T20:56:50]     INFO 20261212 00Z mpas_init run: Ready
 ```
+
+</details>
 
 Once the batch job (its ID can be found in the `runscript.mpas_init.submit` file in the driver's run directory) completes:
 
@@ -159,6 +174,9 @@ tree --noreport ~/rheos/run/20261212/00/mpas_init/
 ```text
 rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
 ```
+
+<details>
+<summary>Show output</summary>
 
 ```text
 [2026-12-22T20:57:43]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas/GENPARM.TBL -> /home/Paul.Madden/mpas/etc/static/GENPARM.TBL: Executing
@@ -199,6 +217,8 @@ rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
 [2026-12-22T20:57:43]     INFO 20261212 00Z mpas run via batch submission: Ready
 [2026-12-22T20:57:43]     INFO 20261212 00Z mpas run: Ready
 ```
+
+</details>
 
 Once the batch job (its ID can be found in the `runscript.mpas.submit` file in the driver's run directory) completes:
 
