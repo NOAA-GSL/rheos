@@ -9,6 +9,8 @@ mpas:
   length: 6
   namelist:
     update_values:
+      decomposition:
+        config_block_decomp_file_prefix: graph.info.part.
       nhyd_model:
         config_dt: 90
   rundir: /path/to/run/mpas
