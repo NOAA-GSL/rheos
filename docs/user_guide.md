@@ -22,7 +22,7 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
 
-• Compose and realize the application config:
+=> Compose and realize the application config:
 
 ```text
 rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
