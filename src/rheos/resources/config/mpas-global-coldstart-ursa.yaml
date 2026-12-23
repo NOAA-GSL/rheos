@@ -84,6 +84,7 @@ rocoto:
             task: data
       jobname: ungrib-{{ cycle.strftime("%Y%m%dT%H") }}
       join: '{{ ungrib.rundir }}/log'
+      memory: '{{ ungrib.execution.batchargs.memory }}'
       partition: u1-service
       walltime: '00:05:00'
     task_mpas_init:
@@ -96,6 +97,18 @@ rocoto:
             task: ungrib
       jobname: mpas-init-{{ cycle.strftime("%Y%m%dT%H") }}
       join: '{{ mpas_init.rundir }}/log'
+      partition: u1-compute
+      walltime: '00:05:00'
+    task_mpas:
+      account: '{{ platform.account }}'
+      command: '{{ app.activate }} && rheos run mpas --task run --config config.yaml --cycle {{ cycle.strftime("%Y%m%dT%H") }}'
+      cores: !int '{{ app.mpas.cores }}'
+      dependency:
+        taskdep:
+          attrs:
+            task: mpas_init
+      jobname: mpas-{{ cycle.strftime("%Y%m%dT%H") }}
+      join: '{{ mpas.rundir }}/log'
       partition: u1-compute
       walltime: '00:05:00'
 ungrib:

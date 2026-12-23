@@ -79,6 +79,7 @@ ungrib:
   execution:
     batchargs:
       cores: 1
+      memory: 4G
       walltime: 00:01:00
     envcmds:
       - module use /path/to/modulefiles
