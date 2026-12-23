@@ -285,6 +285,64 @@ uw rocoto iterate --all --cycle 2026-12-12T00 --database rocoto.db --workflow ro
 <summary>(show more)</summary><br>
 
 ```text
+[2026-12-23T00:45:11]     INFO Iterating workflow
+[2026-12-23T00:45:45]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:45:45]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:45:45]     INFO ================================================================================================================================
+[2026-12-23T00:45:45]     INFO 202612120000                    data    druby://10.212.21.11:44781          SUBMITTING                   -         0           0.0
+[2026-12-23T00:45:45]     INFO 202612120000                  ungrib                           -                   -                   -         -             -
+[2026-12-23T00:45:45]     INFO 202612120000               mpas_init                           -                   -                   -         -             -
+[2026-12-23T00:45:45]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+[2026-12-23T00:45:55]     INFO Iterating workflow
+[2026-12-23T00:46:26]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:46:27]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:46:27]     INFO ================================================================================================================================
+[2026-12-23T00:46:27]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:46:27]     INFO 202612120000                  ungrib    druby://10.212.21.11:42425          SUBMITTING                   -         0           0.0
+[2026-12-23T00:46:27]     INFO 202612120000               mpas_init                           -                   -                   -         -             -
+[2026-12-23T00:46:27]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+[2026-12-23T00:46:37]     INFO Iterating workflow
+[2026-12-23T00:47:07]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:47:08]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:47:08]     INFO ================================================================================================================================
+[2026-12-23T00:47:08]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:47:08]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:47:08]     INFO 202612120000               mpas_init    druby://10.212.21.11:38479          SUBMITTING                   -         0           0.0
+[2026-12-23T00:47:08]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+...
+[2026-12-23T00:47:41]     INFO Iterating workflow
+[2026-12-23T00:47:41]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:47:42]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:47:42]     INFO ================================================================================================================================
+[2026-12-23T00:47:42]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:47:42]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:47:42]     INFO 202612120000               mpas_init                    29846578             RUNNING                   -         0           0.0
+[2026-12-23T00:47:42]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+[2026-12-23T00:47:52]     INFO Iterating workflow
+[2026-12-23T00:48:23]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:48:23]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:48:23]     INFO ================================================================================================================================
+[2026-12-23T00:48:23]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:48:23]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:48:23]     INFO 202612120000               mpas_init                    29846578           SUCCEEDED                   0         1           6.0
+[2026-12-23T00:48:23]     INFO 202612120000                    mpas    druby://10.212.21.11:36329          SUBMITTING                   -         0           0.0
+...
+[2026-12-23T00:49:19]     INFO Iterating workflow
+[2026-12-23T00:49:19]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:49:20]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:49:20]     INFO ================================================================================================================================
+[2026-12-23T00:49:20]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:49:20]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:49:20]     INFO 202612120000               mpas_init                    29846578           SUCCEEDED                   0         1           6.0
+[2026-12-23T00:49:20]     INFO 202612120000                    mpas                    29846579             RUNNING                   -         0           0.0
+[2026-12-23T00:49:30]     INFO Iterating workflow
+[2026-12-23T00:49:31]     INFO Tasks for cycle 2026-12-12 00:00:00: inactive
+[2026-12-23T00:49:31]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:49:31]     INFO ================================================================================================================================
+[2026-12-23T00:49:31]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:49:31]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:49:31]     INFO 202612120000               mpas_init                    29846578           SUCCEEDED                   0         1           6.0
+[2026-12-23T00:49:31]     INFO 202612120000                    mpas                    29846579           SUCCEEDED                   0         1          42.0
 ```
 
 ```text
@@ -292,6 +350,61 @@ tree --noreport ~/rheos/run/
 ```
 
 ```text
+/home/Paul.Madden/rheos/run/
+└── 20261212
+    └── 00
+        ├── data
+        │   ├── 20261212
+        │   │   └── gfs.t00z.pgrb2.0p25.f000
+        │   └── log
+        ├── mpas
+        │   ├── GENPARM.TBL -> /home/Paul.Madden/mpas/etc/static/GENPARM.TBL
+        │   ├── graph.info.part.4 -> /home/Paul.Madden/meshes/x1.2562.graph.info.part.4
+        │   ├── history.2026-12-12_00.00.00.nc
+        │   ├── history.2026-12-12_06.00.00.nc
+        │   ├── init.nc -> /home/Paul.Madden/rheos/run/20261212/00/mpas_init/init.nc
+        │   ├── LANDUSE.TBL -> /home/Paul.Madden/mpas/etc/static/LANDUSE.TBL
+        │   ├── log
+        │   ├── log.atmosphere.0000.err
+        │   ├── log.atmosphere.0000.out
+        │   ├── log.atmosphere.0001.err
+        │   ├── log.atmosphere.0002.err
+        │   ├── log.atmosphere.0003.err
+        │   ├── namelist.atmosphere
+        │   ├── OZONE_DAT.TBL -> /home/Paul.Madden/mpas/etc/static/OZONE_DAT.TBL
+        │   ├── OZONE_LAT.TBL -> /home/Paul.Madden/mpas/etc/static/OZONE_LAT.TBL
+        │   ├── OZONE_PLEV.TBL -> /home/Paul.Madden/mpas/etc/static/OZONE_PLEV.TBL
+        │   ├── RRTMG_LW_DATA -> /home/Paul.Madden/mpas/etc/static/RRTMG_LW_DATA
+        │   ├── RRTMG_SW_DATA -> /home/Paul.Madden/mpas/etc/static/RRTMG_SW_DATA
+        │   ├── runscript.mpas
+        │   ├── runscript.mpas.done
+        │   ├── runscript.mpas.out
+        │   ├── SOILPARM.TBL -> /home/Paul.Madden/mpas/etc/static/SOILPARM.TBL
+        │   ├── streams.atmosphere
+        │   └── VEGPARM.TBL -> /home/Paul.Madden/mpas/etc/static/VEGPARM.TBL
+        ├── mpas_init
+        │   ├── FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00
+        │   ├── graph.info.part.4 -> /home/Paul.Madden/meshes/x1.2562.graph.info.part.4
+        │   ├── init.nc
+        │   ├── log
+        │   ├── log.init_atmosphere.0000.out
+        │   ├── namelist.init_atmosphere
+        │   ├── runscript.mpas_init
+        │   ├── runscript.mpas_init.done
+        │   ├── runscript.mpas_init.out
+        │   ├── static.nc -> /home/Paul.Madden/meshes/x1.2562.static.nc
+        │   └── streams.init_atmosphere
+        ├── ungrib
+        │   ├── FILE:2026-12-12_00
+        │   ├── GRIBFILE.AAA -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000
+        │   ├── log
+        │   ├── namelist.wps
+        │   ├── runscript.ungrib
+        │   ├── runscript.ungrib.done
+        │   ├── runscript.ungrib.out
+        │   ├── ungrib.log
+        │   └── Vtable
+        └── workflow.log
 ```
 
 </details>
