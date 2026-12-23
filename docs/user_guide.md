@@ -28,7 +28,7 @@ Start with an active conda environment with `rheos` on the path, an `mpas` direc
 rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
 ```
 
-• Run the `data` driver:
+=> Run the `data` driver:
 
 ```text
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
@@ -59,7 +59,7 @@ tree --noreport ~/rheos/run/20261212/00/data/
 
 </details>
 
-• Run the `ungrib` driver:
+=> Run the `ungrib` driver:
 
 ```text
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
@@ -107,7 +107,7 @@ tree --noreport ~/rheos/run/20261212/00/ungrib/
 
 </details>
 
-• Run the `mpas_init` driver.
+=> Run the `mpas_init` driver.
 
 Note the `--batch` switch, which runs the driver via a batch job.
 
@@ -166,7 +166,7 @@ tree --noreport ~/rheos/run/20261212/00/mpas_init/
 
 </details>
 
-• Run the MPAS Atmosphere driver.
+=> Run the MPAS Atmosphere driver.
 
 Note the `--batch` switch, which runs the driver via a batch job.
 
@@ -217,7 +217,7 @@ rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
 [2026-12-22T20:57:43]     INFO 20261212 00Z mpas run: Ready
 ```
 
-• Once the batch job (its ID can be found in the `runscript.mpas.submit` file in the driver's run directory) completes:
+=> Once the batch job (its ID can be found in the `runscript.mpas.submit` file in the driver's run directory) completes:
 
 ```text
 tree --noreport ~/rheos/run/20261212/00/mpas/
