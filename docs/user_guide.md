@@ -281,6 +281,21 @@ Iterate the workflow with `uwtools`:
 uw rocoto iterate --all --cycle 2026-12-12T00 --database rocoto.db --workflow rocoto.xml
 ```
 
+<details>
+<summary>(show more)</summary><br>
+
+```text
+```
+
+```text
+tree --noreport ~/rheos/run/
+```
+
+```text
+```
+
+</details>
+
 [← Back to Index](index.md)
 
 <!--
