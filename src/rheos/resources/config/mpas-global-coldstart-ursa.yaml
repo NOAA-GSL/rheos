@@ -78,6 +78,10 @@ rocoto:
       account: '{{ platform.account }}'
       command: '{{ app.activate }} && rheos run ungrib --task run --config config.yaml --cycle {{ cycle.strftime("%Y%m%dT%H") }}'
       cores: 1
+      dependency:
+        taskdep:
+          attrs:
+            task: data
       jobname: data
       join: '{{ ungrib.rundir }}/log'
       partition: u1-service
