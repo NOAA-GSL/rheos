@@ -18,85 +18,24 @@ When the build completes successfully, the resulting `mpas` directory can be use
 
 ### Run
 
-0. Start with an active virtual environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`, and user config file
+#### Manual Driver Execution
 
-`user.yaml`
+Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
 
-```yaml
-app:
-  dir:
-    base: '{{ "HOME" | env }}'
-    bin: '{{ app.dir.base }}/mpas/bin'
-    run: '{{ app.dir.base }}/rheos/run/{{ app.time.yyyymmdd }}/{{ app.time.hh }}'
-    static: '{{ app.dir.base }}/mpas/etc/static'
-  modules: intel-oneapi-compilers/2025.3.1 intel-oneapi-mpi/2021.13.1 # from mpas/etc/modules
-  mpas:
-    cores: 4
-    envcmds:
-      - module load {{ app.modules }}
-  time:
-    hh: '{{ cycle.strftime("%H") }}'
-    yyyymmdd: '{{ cycle.strftime("%Y%m%d") }}'
-data:
-  files_to_copy:
-    ? '{{ app.time.yyyymmdd }}/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000'
-    : https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{{ app.time.yyyymmdd }}/{{ app.time.hh }}/atmos/gfs.t{{ app.time.hh }}z.pgrb2.0p25.f000
-  rundir: '{{ app.dir.run }}/data'
-mpas:
-  execution:
-    batchargs:
-      cores: !int '{{ app.mpas.cores }}'
-      walltime: '00:10:00'
-    envcmds: !list '{{ app.mpas.envcmds }}'
-    executable: '{{ app.dir.bin }}/atmosphere_model'
-    mpicmd: srun
-  files_to_link:
-    GENPARM.TBL: '{{ app.dir.static }}/GENPARM.TBL'
-    LANDUSE.TBL: '{{ app.dir.static }}/LANDUSE.TBL'
-    OZONE_DAT.TBL: '{{ app.dir.static }}/OZONE_DAT.TBL'
-    OZONE_LAT.TBL: '{{ app.dir.static }}/OZONE_LAT.TBL'
-    OZONE_PLEV.TBL: '{{ app.dir.static }}/OZONE_PLEV.TBL'
-    RRTMG_LW_DATA: '{{ app.dir.static }}/RRTMG_LW_DATA'
-    RRTMG_SW_DATA: '{{ app.dir.static }}/RRTMG_SW_DATA'
-    SOILPARM.TBL: '{{ app.dir.static }}/SOILPARM.TBL'
-    VEGPARM.TBL: '{{ app.dir.static }}/VEGPARM.TBL'
-    graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
-    init.nc: '{{ app.dir.run }}/mpas_init/init.nc'
-  length: 6
-  rundir: '{{ app.dir.run }}/mpas'
-mpas_init:
-  execution:
-    batchargs:
-      cores: !int '{{ app.mpas.cores }}'
-      walltime: '00:01:00'
-    envcmds: !list '{{ app.mpas.envcmds }}'
-    executable: '{{ app.dir.bin }}/init_atmosphere_model'
-    mpicmd: srun
-  files_to_link:
-    graph.info.part.{{ app.mpas.cores }}: '{{ app.dir.base }}/meshes/x1.2562.graph.info.part.{{ app.mpas.cores }}'
-    static.nc: '{{ app.dir.base }}/meshes/x1.2562.static.nc'
-  rundir: '{{ app.dir.run }}/mpas_init'
-platform:
-  account: gsd-hpcs # use your own batch account here
-ungrib:
-  execution:
-    envcmds:
-      - module load {{ app.modules }}
-    executable: '{{ app.dir.bin }}/ungrib'
-  rundir: '{{ app.dir.run }}/ungrib'
-```
-
-1. Compose and realize the application config:
+##### Compose and realize the application config
 
 ```text
-rheos config compose --cycle 2026-12-12T00 --realize base.yaml user.yaml >config.yaml
+rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
 ```
 
-2. Run the `data` driver:
+##### Run the `data` driver
 
 ```text
 rheos run data --task run --config config.yaml --cycle 2026-12-12T00
 ```
+
+<details>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:53:59]     INFO HTTP https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261212/00/atmos/gfs.t00z.pgrb2.0p25.f000 -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000: Executing
@@ -118,11 +57,16 @@ tree --noreport ~/rheos/run/20261212/00/data/
     └── gfs.t00z.pgrb2.0p25.f000
 ```
 
-3. Run the `ungrib` driver:
+</details>
+
+##### Run the `ungrib` driver
 
 ```text
 rheos run ungrib --task run --config config.yaml --cycle 2026-12-12T00
 ```
+
+<details>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:55:50]     INFO 20261212 00Z ungrib /home/Paul.Madden/rheos/run/20261212/00/ungrib/GRIBFILE.AAA: Executing
@@ -161,11 +105,18 @@ tree --noreport ~/rheos/run/20261212/00/ungrib/
 └── Vtable
 ```
 
-4. Run the `mpas_init` driver (note the addition `--batch` switch, which runs the driver via a batch job):
+</details>
+
+##### Run the `mpas_init` driver
+
+Note the `--batch` switch, which runs the driver via a batch job.
 
 ```text
 rheos run mpas_init --task run --config config.yaml --cycle 2026-12-12T00 --batch
 ```
+
+<details>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:56:50]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas_init/FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00: Executing
@@ -213,11 +164,18 @@ tree --noreport ~/rheos/run/20261212/00/mpas_init/
 └── streams.init_atmosphere
 ```
 
-5. Run the MPAS Atmosphere driver, which links the initialized state into its run directory:
+</details>
+
+##### Run the MPAS Atmosphere driver
+
+Note the `--batch` switch, which runs the driver via a batch job.
 
 ```text
 rheos run mpas --task run --config config.yaml --cycle 2026-12-12T00 --batch
 ```
+
+<details>
+<summary>(show more)</summary><br>
 
 ```text
 [2026-12-22T20:57:43]     INFO Symlink /home/Paul.Madden/rheos/run/20261212/00/mpas/GENPARM.TBL -> /home/Paul.Madden/mpas/etc/static/GENPARM.TBL: Executing
@@ -292,6 +250,164 @@ tree --noreport ~/rheos/run/20261212/00/mpas/
 ├── streams.atmosphere
 └── VEGPARM.TBL -> /home/Paul.Madden/mpas/etc/static/VEGPARM.TBL
 ```
+
+</details>
+
+#### Rocoto Workflow Execution
+
+Start with an active conda environment with `rheos` on the path, an `mpas` directory built by the script above at `$HOME/mpas/`, and [MPAS meshes](https://mpas-dev.github.io/atmosphere/atmosphere_meshes.html) downloaded and extracted to `$HOME/meshes/`.
+
+##### Compose and realize the application config
+
+```text
+rheos config compose --realize --cycle 2026-12-12T00 base.yaml mpas-global-coldstart-ursa.yaml >config.yaml
+```
+
+##### Realize the Rocoto XML workflow document with `uwtools`
+
+```text
+uw rocoto realize -c config.yaml >rocoto.xml
+```
+
+##### Load Ursa's `rocoto` module
+
+```text
+module load rocoto
+```
+
+##### Iterate the workflow with `uwtools`
+
+```text
+uw rocoto iterate --all --cycle 2026-12-12T00 --database rocoto.db --workflow rocoto.xml
+```
+
+<details>
+<summary>(show more)</summary><br>
+
+```text
+[2026-12-23T00:45:11]     INFO Iterating workflow
+[2026-12-23T00:45:45]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:45:45]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:45:45]     INFO ================================================================================================================================
+[2026-12-23T00:45:45]     INFO 202612120000                    data    druby://10.212.21.11:44781          SUBMITTING                   -         0           0.0
+[2026-12-23T00:45:45]     INFO 202612120000                  ungrib                           -                   -                   -         -             -
+[2026-12-23T00:45:45]     INFO 202612120000               mpas_init                           -                   -                   -         -             -
+[2026-12-23T00:45:45]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+[2026-12-23T00:45:55]     INFO Iterating workflow
+[2026-12-23T00:46:26]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:46:27]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:46:27]     INFO ================================================================================================================================
+[2026-12-23T00:46:27]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:46:27]     INFO 202612120000                  ungrib    druby://10.212.21.11:42425          SUBMITTING                   -         0           0.0
+[2026-12-23T00:46:27]     INFO 202612120000               mpas_init                           -                   -                   -         -             -
+[2026-12-23T00:46:27]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+[2026-12-23T00:46:37]     INFO Iterating workflow
+[2026-12-23T00:47:07]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:47:08]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:47:08]     INFO ================================================================================================================================
+[2026-12-23T00:47:08]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:47:08]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:47:08]     INFO 202612120000               mpas_init    druby://10.212.21.11:38479          SUBMITTING                   -         0           0.0
+[2026-12-23T00:47:08]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+...
+[2026-12-23T00:47:41]     INFO Iterating workflow
+[2026-12-23T00:47:41]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:47:42]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:47:42]     INFO ================================================================================================================================
+[2026-12-23T00:47:42]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:47:42]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:47:42]     INFO 202612120000               mpas_init                    29846578             RUNNING                   -         0           0.0
+[2026-12-23T00:47:42]     INFO 202612120000                    mpas                           -                   -                   -         -             -
+[2026-12-23T00:47:52]     INFO Iterating workflow
+[2026-12-23T00:48:23]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:48:23]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:48:23]     INFO ================================================================================================================================
+[2026-12-23T00:48:23]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:48:23]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:48:23]     INFO 202612120000               mpas_init                    29846578           SUCCEEDED                   0         1           6.0
+[2026-12-23T00:48:23]     INFO 202612120000                    mpas    druby://10.212.21.11:36329          SUBMITTING                   -         0           0.0
+...
+[2026-12-23T00:49:19]     INFO Iterating workflow
+[2026-12-23T00:49:19]     INFO Tasks for cycle 2026-12-12 00:00:00: active
+[2026-12-23T00:49:20]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:49:20]     INFO ================================================================================================================================
+[2026-12-23T00:49:20]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:49:20]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:49:20]     INFO 202612120000               mpas_init                    29846578           SUCCEEDED                   0         1           6.0
+[2026-12-23T00:49:20]     INFO 202612120000                    mpas                    29846579             RUNNING                   -         0           0.0
+[2026-12-23T00:49:30]     INFO Iterating workflow
+[2026-12-23T00:49:31]     INFO Tasks for cycle 2026-12-12 00:00:00: inactive
+[2026-12-23T00:49:31]     INFO CYCLE                    TASK                       JOBID               STATE         EXIT STATUS     TRIES      DURATION
+[2026-12-23T00:49:31]     INFO ================================================================================================================================
+[2026-12-23T00:49:31]     INFO 202612120000                    data                    29846544           SUCCEEDED                   0         1          12.0
+[2026-12-23T00:49:31]     INFO 202612120000                  ungrib                    29846562           SUCCEEDED                   0         1           9.0
+[2026-12-23T00:49:31]     INFO 202612120000               mpas_init                    29846578           SUCCEEDED                   0         1           6.0
+[2026-12-23T00:49:31]     INFO 202612120000                    mpas                    29846579           SUCCEEDED                   0         1          42.0
+```
+
+```text
+tree --noreport ~/rheos/run/
+```
+
+```text
+/home/Paul.Madden/rheos/run/
+└── 20261212
+    └── 00
+        ├── data
+        │   ├── 20261212
+        │   │   └── gfs.t00z.pgrb2.0p25.f000
+        │   └── log
+        ├── mpas
+        │   ├── GENPARM.TBL -> /home/Paul.Madden/mpas/etc/static/GENPARM.TBL
+        │   ├── graph.info.part.4 -> /home/Paul.Madden/meshes/x1.2562.graph.info.part.4
+        │   ├── history.2026-12-12_00.00.00.nc
+        │   ├── history.2026-12-12_06.00.00.nc
+        │   ├── init.nc -> /home/Paul.Madden/rheos/run/20261212/00/mpas_init/init.nc
+        │   ├── LANDUSE.TBL -> /home/Paul.Madden/mpas/etc/static/LANDUSE.TBL
+        │   ├── log
+        │   ├── log.atmosphere.0000.err
+        │   ├── log.atmosphere.0000.out
+        │   ├── log.atmosphere.0001.err
+        │   ├── log.atmosphere.0002.err
+        │   ├── log.atmosphere.0003.err
+        │   ├── namelist.atmosphere
+        │   ├── OZONE_DAT.TBL -> /home/Paul.Madden/mpas/etc/static/OZONE_DAT.TBL
+        │   ├── OZONE_LAT.TBL -> /home/Paul.Madden/mpas/etc/static/OZONE_LAT.TBL
+        │   ├── OZONE_PLEV.TBL -> /home/Paul.Madden/mpas/etc/static/OZONE_PLEV.TBL
+        │   ├── RRTMG_LW_DATA -> /home/Paul.Madden/mpas/etc/static/RRTMG_LW_DATA
+        │   ├── RRTMG_SW_DATA -> /home/Paul.Madden/mpas/etc/static/RRTMG_SW_DATA
+        │   ├── runscript.mpas
+        │   ├── runscript.mpas.done
+        │   ├── runscript.mpas.out
+        │   ├── SOILPARM.TBL -> /home/Paul.Madden/mpas/etc/static/SOILPARM.TBL
+        │   ├── streams.atmosphere
+        │   └── VEGPARM.TBL -> /home/Paul.Madden/mpas/etc/static/VEGPARM.TBL
+        ├── mpas_init
+        │   ├── FILE:2026-12-12_00 -> /home/Paul.Madden/rheos/run/20261212/00/ungrib/FILE:2026-12-12_00
+        │   ├── graph.info.part.4 -> /home/Paul.Madden/meshes/x1.2562.graph.info.part.4
+        │   ├── init.nc
+        │   ├── log
+        │   ├── log.init_atmosphere.0000.out
+        │   ├── namelist.init_atmosphere
+        │   ├── runscript.mpas_init
+        │   ├── runscript.mpas_init.done
+        │   ├── runscript.mpas_init.out
+        │   ├── static.nc -> /home/Paul.Madden/meshes/x1.2562.static.nc
+        │   └── streams.init_atmosphere
+        ├── ungrib
+        │   ├── FILE:2026-12-12_00
+        │   ├── GRIBFILE.AAA -> /home/Paul.Madden/rheos/run/20261212/00/data/20261212/gfs.t00z.pgrb2.0p25.f000
+        │   ├── log
+        │   ├── namelist.wps
+        │   ├── runscript.ungrib
+        │   ├── runscript.ungrib.done
+        │   ├── runscript.ungrib.out
+        │   ├── ungrib.log
+        │   └── Vtable
+        └── workflow.log
+```
+
+</details>
 
 [← Back to Index](index.md)
 
